@@ -1,0 +1,228 @@
+---
+import {categoryById} from '../../data/service-catalog';
+import {suppliedServiceHeroImages} from '../../data/supplied-service-hero-images';
+import {Image} from 'astro:assets';
+import {categoryImages} from '../../data/industry-images';
+import {serviceActivityImage} from '../../data/service-images';
+import {serviceStockImages} from '../../data/service-stock-images';
+import SceneHero from '../shared/SceneHero.astro';
+import PermitPathway from '../shared/PermitPathway.astro';
+import {layeredHeroes} from '../../data/layered-heroes';
+import BaseLayout from '../../layouts/BaseLayout.astro';import RelatedInsights from '../shared/RelatedInsights.astro';import RelatedCases from '../shared/RelatedCases.astro';
+import {EXPERIENCES} from '../../data/experiences';
+import ServiceExperienceShowcase from '../shared/ServiceExperienceShowcase.astro';
+import {SERVICES,advertisingSections,serviceUrl,priceLabel,type Service} from '../../data/services';import {PEOPLE} from '../../data/people';import type {Locale} from '../../data/site';
+interface Props{locale:Locale;service:Service}const {locale,service:s}=Astro.props;const id=locale==='id',c=s.content[locale];const other=id?'en':'id';
+const category=categoryById(s.category);
+const servicePhoto=suppliedServiceHeroImages[s.id];
+const pageHero=layeredHeroes.services;
+const isAdvertising=category.id==='reklame';
+const isPermitting=category.id!=='iso';
+const sections=isAdvertising?advertisingSections(locale):[];
+const consultationUrl='/'+locale+'/contact/?service='+s.id;
+const experts=PEOPLE[locale].filter(p=>p.services.includes(s.id));
+const processSteps=id?[
+ {title:'Konsultasi awal',description:'Konteks kegiatan, lokasi, dan tujuan usaha ditinjau bersama.'},
+ {title:'Asesmen dokumen',description:'Data yang tersedia dicocokkan dengan kebutuhan dan persyaratan.'},
+ {title:'Scope dan penawaran',description:'Ruang lingkup, pemilik dokumen, biaya, serta batas pekerjaan disepakati.'},
+ {title:'Persiapan dan koordinasi',description:'Dokumen disiapkan dan pengajuan dikoordinasikan sesuai ruang lingkup.'},
+ {title:'Tindak lanjut',description:'Status, arsip, dan kewajiban berikutnya diserahkan dengan jelas.'},
+]:[
+ {title:'Initial consultation',description:'We review the activity, location and business objectives together.'},
+ {title:'Document assessment',description:'Available records are checked against requirements and needs.'},
+ {title:'Scope and quotation',description:'Scope, document owners, fees and boundaries are agreed.'},
+ {title:'Preparation and coordination',description:'Documents are prepared and filings coordinated within scope.'},
+ {title:'Follow-up',description:'Status, records and next obligations are handed over clearly.'},
+];
+const related=SERVICES.filter(x=>s.related.includes(x.id));
+const relatedCards=related.map(service=>({service,visual:serviceStockImages[service.id]||serviceActivityImage(service)}));
+const singleLineHeroTitle=c.title.trim().split(/\s+/).length>=2&&c.title.trim().split(/\s+/).length<=3;
+const categoryServices=SERVICES.filter(x=>x.category===s.category).map(x=>x.id);
+const cases=EXPERIENCES.filter(e=>e.services.some(key=>categoryServices.includes(key))).sort((a,b)=>Number(b.services.includes(s.id))-Number(a.services.includes(s.id))).slice(0,2);
+const faq=id?[
+ ['Apakah konsultasi awal berbayar?','Konsultasi awal gratis. Kami membahas kegiatan, lokasi, dan tujuan Anda sebelum menetapkan ruang lingkup tertulis.'],
+ ['Dokumen mana yang perlu disiapkan lebih dahulu?',c.documents.slice(0,3).join(', ')+'. Kirim ringkasan kebutuhan terlebih dahulu; dokumen sensitif diminta melalui kanal yang disepakati.'],
+ ['Apa yang termasuk estimasi biaya?',c.priceScope+' Cakupan final dan pengecualian disepakati sebelum pekerjaan dimulai.'],
+ ['Apakah waktu penyelesaian dapat dipastikan?',c.timeline+' adalah perkiraan pekerjaan kami setelah data lengkap. Verifikasi, permintaan perbaikan, dan keputusan instansi dapat menambah waktu.'],
+ ['Apakah hasil permohonan dijamin?','Tidak. Kami menyiapkan dan mengawal proses sesuai lingkup yang disepakati. Keputusan berada pada instansi atau lembaga yang berwenang.'],
+ ['Bagaimana jika kebutuhan saya melibatkan izin lain?','Kami memetakan hubungan izin dan menyusun urutan pekerjaan. Pengurusan di luar ruang lingkup awal hanya dilakukan setelah biaya dan langkah tambahan disepakati.'],
+]:[
+ ['Is the first consultation free?','Yes. We discuss your activities, location and objectives before agreeing a written scope.'],
+ ['Which documents should I prepare first?',c.documents.slice(0,3).join(', ')+'. Send a brief first; sensitive documents are requested through an agreed channel.'],
+ ['What does the starting price cover?',c.priceScope+' The final scope and exclusions are agreed before work starts.'],
+ ['Can the completion date be guaranteed?',c.timeline+' is an estimate for our work after receiving complete information. Authority checks, revisions and decisions may add time.'],
+ ['Is approval guaranteed?','No. We prepare and coordinate the agreed work. Decisions remain with the relevant authority or certifying body.'],
+ ['What if other permits are required?','We map dependencies and sequence the work. Additional handling only proceeds after the scope and fees are agreed.'],
+];
+const schema={'@context':'https://schema.org','@type':'Service',name:c.title,description:c.description,serviceType:c.title,areaServed:{'@type':'Country',name:'Indonesia'},provider:{'@type':'Organization',name:'Galdino & Partner',url:Astro.site}};
+---
+<BaseLayout immersive={false} overlayHeader locale={locale} title={`${c.title} — ${priceLabel(s,locale)} | Galdino & Partner`} description={c.description+' '+(id?'Pelajari dokumen, proses, biaya jasa, dan langkah konsultasi awal gratis.':'Explore documents, process, professional fees and a free initial consultation.')} alternateUrl={serviceUrl(s,other)}>
+<script slot="head" is:inline type="application/ld+json" set:html={JSON.stringify(schema)}/>
+<SceneHero variant="services" compact title={c.title} titleLines={singleLineHeroTitle?[c.title]:undefined} singleLineTitle={singleLineHeroTitle} description={c.description} descriptionLines={isAdvertising&&id?['Pendampingan pajak, izin pemasangan, perpanjangan, dan penapisan','kebutuhan PBG reklame bila diperlukan.']:undefined} image={pageHero.cutout} alt={pageHero.content[locale].alt} cutout href="#service-scope" action={id?'Lihat ruang lingkup':'View scope'} secondaryHref={consultationUrl} secondaryAction={id?'Konsultasi gratis':'Free consultation'}/>
+<div class="editorial service-detail" data-page-event="service_view" data-entity={s.id} data-service-category={s.category}>
+<div class="container-shell">
+{isAdvertising?<section class="ed-section service-explainer" aria-labelledby="service-explainer-title">
+ <p class="ed-kicker">{id?'Tentang perizinan':'About these permits'}</p>
+ <h2 id="service-explainer-title" style="font-family:Georgia,'Times New Roman',serif!important;font-weight:400!important">{id?<><span>Pahami kebutuhan pajak</span><span>dan izin reklame.</span></>:<><span>Understand advertising</span><span>tax and permit requirements.</span></>}</h2>
+ <div class="service-explainer__copy"><p>{c.definition}</p><p>{c.why}</p></div>
+</section>:<section class="ed-section service-explainer" aria-labelledby="service-explainer-title">
+ <p class="ed-kicker">{id?'Tentang perizinan':'About these permits'}</p>
+ <h2 id="service-explainer-title" style="font-family:Georgia,'Times New Roman',serif!important;font-weight:400!important">{id?'Pahami kebutuhan '+c.title.replace(/^Jasa /,'').toLowerCase()+'.':'Understand your '+c.title.toLowerCase()+' requirements.'}</h2>
+ <div class="service-explainer__copy"><p>{c.definition}</p><p>{c.why+' '+(id?'Pendampingan relevan untuk ':'Support is relevant for ')+c.audience.join(', ')+'. '+(id?'Mulai saat ':'Start when ')+c.triggers.join('; ')+'.'}</p></div>
+</section>}
+{sections.length>0&&<section class="ed-section advertising-services" id="advertising-services" aria-labelledby="advertising-services-title">
+ <p class="ed-kicker">{id?'Pilihan pendampingan':'Support options'}</p>
+ <h2 id="advertising-services-title">{id?'Empat kebutuhan reklame.':'Four types of advertising support.'}</h2>
+ <nav class="detail-shortcuts" aria-label={id?'Bagian layanan reklame':'Advertising service sections'}>
+  {sections.map(section=><a href={'#'+section.anchor}>{section.title}</a>)}
+ </nav>
+ <div class="advertising-grid">
+  {sections.map(section=><article class="advertising-option" id={section.anchor}>
+   <h3>{section.title}</h3>
+   <p class="advertising-summary">{section.summary}</p>
+   <details class="ed-details advertising-explanation">
+    <summary>{id?'Penjelasan':'Explanation'}</summary>
+    <p>{section.detail}</p>
+   </details>
+   <details class="ed-details">
+    <summary>{id?'Dokumen yang diperlukan':'Required documents'}</summary>
+    <ul class="ed-list">{section.documents.map(document=><li>{document}</li>)}</ul>
+   </details>
+  </article>)}
+ </div>
+</section>}
+<section class="ed-section service-overview" id="service-scope" aria-labelledby="service-overview-title">
+ <p class="ed-kicker">{id?'Ringkasan pendampingan':'Engagement overview'}</p>
+ <h2 id="service-overview-title">{id?'Gambaran pekerjaan sejak awal.':'A clear view of the work ahead.'}</h2>
+ <div class="service-overview__grid">
+  <div class="service-overview__pair">
+   <article class="service-overview-card"><span>01</span><h3>{id?'Tim terkait':'Related team'}</h3><ul class="ed-list">{(experts.length?experts:PEOPLE[locale].slice(0,1)).map(person=><li><a href={'/'+locale+'/profile/'+person.slug+'/'}>{person.name}</a> — {person.role}</li>)}</ul></article>
+   <article class="service-overview-card"><span>02</span><h3>{id?'Estimasi waktu':'Estimated timing'}</h3><p class="service-overview__value">{c.timeline}</p><p>{id?'Estimasi dihitung setelah data lengkap dan ruang lingkup disetujui. Waktu pemeriksaan serta keputusan instansi berada di luar kendali kami.':'Estimates begin after complete information and scope approval. Authority reviews and decisions are outside our control.'}</p></article>
+  </div>
+  <article class="service-overview-card"><span>03</span><h3>{id?'Estimasi biaya':'Estimated fees'}</h3><p class="service-overview__value">{priceLabel(s,locale)}</p><p>{c.priceScope}</p><h4>{id?'Yang memengaruhi biaya':'What affects the fee'}</h4><ul class="ed-list">{(id?['Kompleksitas entitas dan jumlah klasifikasi','Wilayah, lokasi, dan jumlah fasilitas','Tingkat risiko dan persyaratan sektor','Kelengkapan data dan kebutuhan pihak ketiga']:['Entity complexity and number of classifications','Region, location and number of facilities','Risk level and sector requirements','Data completeness and third-party work']).map(x=><li>{x}</li>)}</ul></article>
+  <article class="service-overview-card"><span>04</span><h3>{id?'Ruang lingkup':'Scope'}</h3><ul class="ed-list">{c.scope.map(x=><li>{x}</li>)}</ul></article>
+  <article class="service-overview-card"><span>05</span><h3>{id?'Hasil kerja':'Deliverables'}</h3><ul class="ed-list">{c.deliverables.map(x=><li>{x}</li>)}</ul></article>
+ </div>
+ <p class="ed-note">{id?'Biaya jasa profesional berbeda dari PNBP, notaris, laboratorium, konsultan teknis, retribusi, pajak, dan biaya pihak ketiga. Semua komponen dirinci terpisah; tidak ada pekerjaan tambahan tanpa kesepakatan.':'Professional fees are separate from government fees, notary, laboratory, technical consultants, levies, taxes and third-party costs. These are itemised separately; additional work requires agreement.'}</p>
+</section>
+{!isAdvertising&&<section class="ed-section service-documents" id="service-documents"><div class="container-shell service-documents__grid"><div><p class="ed-kicker">{id?'Persiapan dokumen':'Preparing your documents'}</p><h2>{id?'Dokumen yang biasanya diperlukan.':'Documents typically required.'}</h2><p class="service-documents__lead">{id?<><span>Siapkan dokumen yang sudah Anda miliki.</span><span>Saat konsultasi, kami bantu menentukan dokumen yang perlu dilengkapi.</span></>:'Start with the records you already have, and we will help identify anything that needs completing during your consultation.'}</p><ul class="service-documents__list">{c.documents.map((x,index)=><li><span>{String(index+1).padStart(2,'0')}</span>{x}</li>)}</ul><p class="service-documents__scope">{id?'Kebutuhan mengikuti kegiatan, skala, lokasi, dan kondisi dokumen. Pemeriksaan serta keputusan izin, sertifikasi, dan akreditasi dilakukan pihak berwenang.':'Requirements depend on activities, scale, location and available records. Inspections and approval, certification and accreditation decisions remain with authorised bodies.'}</p></div><figure><Image src={servicePhoto?.image ?? categoryImages[s.category]} alt={servicePhoto?.alt[locale] ?? (id?'Konteks fasilitas dan kegiatan usaha':'Business activity and facility context')} widths={[480,800,1200]} sizes="(min-width:850px) 42vw,90vw" loading="lazy" quality={78}/></figure></div></section>}
+<section class="ed-section service-process"><p class="ed-kicker">{id?'Proses pendampingan':'Our process'}</p><h2>{id?'Dari konteks hingga tindak lanjut.':'From context to follow-through.'}</h2><PermitPathway locale={locale} landscape customSteps={processSteps}/></section>
+
+<section class="ed-section detail-faq" id="service-faq"><p class="ed-kicker">FAQ</p><h2>{id?'Sebelum Anda memulai.':'Before you begin.'}</h2><div class="service-faq__list">{faq.map(([q,a],index)=><details class="service-faq-item" name="service-faq" open={index===0}><summary><span class="service-faq-item__number">{String(index+1).padStart(2,'0')}</span><h3>{q}</h3><span class="service-faq-item__toggle" aria-hidden="true"></span></summary><div class="service-faq-item__body"><p>{a}</p></div></details>)}</div></section>
+{relatedCards.length>0&&<section class="ed-section service-related" aria-labelledby="service-related-title"><h2 id="service-related-title">{id?'Layanan yang berkaitan.':'Related services.'}</h2><div class="service-related__grid">{relatedCards.map(({service,visual})=><article class="service-related-card"><a class="service-related-card__image" href={serviceUrl(service,locale)} aria-label={`${id?'Lihat layanan':'View service'}: ${service.content[locale].title}`}><Image src={visual.image} alt={visual.alt[locale]} widths={[400,640,900]} sizes="(min-width:1100px) 30vw,(min-width:700px) 45vw,100vw" loading="lazy" quality={78}/></a><div class="service-related-card__body"><h3><a data-event="service_related_click" data-entity={service.id} href={serviceUrl(service,locale)}>{service.content[locale].title}</a></h3><p>{service.content[locale].description}</p><a class="service-related-card__link" href={serviceUrl(service,locale)}>{id?'Lihat detail':'View details'}<span aria-hidden="true">→</span></a></div></article>)}</div></section>}
+</div>
+{isPermitting?<div class="service-experience-shell"><ServiceExperienceShowcase locale={locale} serviceId={s.id}/></div>:cases.length>0&&<div class="container-shell"><RelatedCases locale={locale} cases={cases}/></div>}
+<div class="container-shell"><RelatedInsights locale={locale} services={[s.id]}/>
+</div></div></BaseLayout>
+<style>
+.service-detail [id]{scroll-margin-top:calc(var(--site-header-height) + 1.25rem)}
+.service-detail{background:#fff;color:#202020}
+.service-experience-shell{width:100%;padding-inline:var(--page-gutter)}
+.service-detail :global(:is(h1,h2,h3,h4)){font-family:var(--font-display);font-weight:400}
+.service-detail :global(.service-entry :is(h3,h4)){font-weight:400}
+.service-detail :global(:is(p,li,a,dt,dd,summary,span,strong)){font-family:var(--font-sans);font-weight:400}
+.service-detail :global(.ed-section),.service-detail :global(.context-section),.service-detail :global(.detail-panel),.service-detail :global(.detail-faq .ed-details){background:#fff}
+.service-detail :global(.detail-faq){background:#fff}
+.service-detail :global(.detail-panel){border-radius:0;border-top:1px solid #e8e7e5;padding-inline:0}
+.service-detail :global(.context-section h2),.service-detail :global(.ed-section h2){font-size:var(--brand-type-section);line-height:1.12}
+.detail-navigation{padding:1.1rem 0;border-bottom:1px solid var(--brand-line);font-size:.78rem}
+.detail-navigation ol,.detail-shortcuts{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem}
+.detail-navigation ol{list-style:none;margin:0;padding:0}
+.detail-navigation li+li::before{content:'/';margin-right:1rem;color:var(--brand-muted)}
+.detail-shortcuts{margin-top:1rem}
+.service-detail :global(.context-section){padding-block:clamp(3.25rem,6vw,6rem)}
+.service-detail :global(.context-section h2){font-size:var(--brand-type-section);line-height:1.12;text-wrap:balance}
+.service-explainer{display:flex;flex-direction:column;align-items:center;text-align:center}
+.service-explainer>.ed-kicker{display:flex;justify-content:center;margin-bottom:1.25rem}
+.service-detail .service-explainer h2{width:100%;max-width:30ch;margin:0 auto 2rem;font-family:Georgia,'Times New Roman',serif!important;font-size:var(--brand-type-section);font-weight:400!important;line-height:1.12;text-wrap:balance}
+.service-explainer h2>span{display:block;font-family:Georgia,'Times New Roman',serif!important;font-weight:400!important}
+.service-explainer__copy{position:relative;left:calc(50vw - 50%);box-sizing:border-box;width:min(76ch,calc(100vw - 2 * var(--page-gutter,1.5rem)));margin-inline:0;text-align:justify}
+.service-explainer__copy p{margin:0;color:var(--brand-muted);font-size:.92rem;line-height:1.85}
+.service-explainer__copy p+p{margin-top:1rem}
+.detail-shortcuts a{border:1px solid var(--brand-line);border-radius:2rem;padding:.55rem .85rem;font-size:.76rem;text-underline-offset:.22em}
+.detail-panels,.advertising-grid{gap:1rem;align-items:stretch}
+.advertising-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:clamp(1.5rem,3vw,2.5rem);margin-top:1.5rem}
+.detail-panel{background:#f4f3f1;border-radius:.85rem;padding:clamp(1.25rem,3vw,2rem);min-width:0}
+.advertising-option{display:flex;flex-direction:column;align-self:start;min-height:0;padding:clamp(1.2rem,2vw,1.6rem);border:1px solid #e1dfdc;border-radius:.8rem;background:#f4f3f1}
+.advertising-option h3{font:400 var(--brand-type-card)/1.2 var(--font-display);margin:0 0 .8rem}
+.advertising-option p,.detail-consult p{font-size:.88rem;line-height:1.7;color:var(--brand-muted)}
+.advertising-option .advertising-summary{color:var(--brand-muted)}
+.advertising-option details{margin-top:.75rem;padding-top:1rem;border-top:1px solid #e1dfdc}
+.advertising-option details:last-of-type{padding-top:0;padding-bottom:0;border-top:0;border-bottom:0}
+.advertising-option details summary{font-size:.82rem;color:var(--brand-black);cursor:pointer}
+.advertising-option details .ed-list{margin-top:.75rem}
+.advertising-option details:last-of-type .ed-list{margin-bottom:0}
+.advertising-option details .ed-list{padding-left:1.1rem;list-style:disc}
+.advertising-option details .ed-list li{color:var(--brand-muted);font-size:.88rem;line-height:1.7}
+.advertising-option details .ed-list li::marker{color:var(--brand-muted)}
+.advertising-option .advertising-explanation{margin-top:.75rem;padding-top:0;border-top:0}
+.advertising-option .advertising-explanation p{margin:.7rem 0 0}
+.service-overview>h2,.service-process>h2,.detail-faq>h2{margin:1rem 0 0;font-size:var(--brand-type-section);line-height:1.12}
+.service-overview__grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-top:2rem}
+.service-overview-card{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;min-width:0;min-height:19.5rem;padding:clamp(1.15rem,2vw,1.5rem);border:1px solid #e1dfdc;border-radius:.9rem;background:#f4f3f1;color:#202020}
+.service-overview-card::before{position:absolute;z-index:-1;inset:0 0 auto;height:5.2rem;content:"";background-image:radial-gradient(#d8d7d4 .8px,transparent .8px);background-size:5px 5px;mask-image:linear-gradient(180deg,#000 5%,transparent 100%);opacity:.65}
+.service-overview__pair{display:grid;grid-template-rows:auto auto;gap:.75rem;min-width:0;min-height:0}
+.service-overview__pair .service-overview-card{min-height:0;padding:1rem 1.25rem}
+.service-overview__pair .service-overview-card>span{line-height:1}
+.service-overview__pair .service-overview-card h3{margin:2.25rem 0 .45rem}
+.service-overview__pair .service-overview-card p{margin:.2rem 0 .35rem}
+.service-overview__pair .service-overview-card .ed-list{margin:0}
+.service-overview-card>span{font:400 1.2rem/1 var(--font-display);color:#5e5b58}
+.service-overview-card h3{margin:2.25rem 0 .75rem;font:400 var(--brand-type-card)/1.2 var(--font-display);letter-spacing:-.025em}
+.service-overview-card h4{margin:1rem 0 .25rem;color:#202020;font:500 .82rem/1.4 var(--font-sans)}
+.service-overview-card p,.service-overview-card li{color:#555;font-size:.84rem;line-height:1.7}
+.service-overview-card p{margin:.25rem 0 .65rem}
+.service-overview-card .service-overview__value{color:#202020;font-size:1rem;font-weight:500;margin:0 0 .45rem}
+.service-overview-card .ed-list{list-style:disc;margin:.35rem 0 0;padding:0 0 0 1.1rem}
+.service-overview-card li+li{margin-top:.35rem}
+.service-overview-card li::marker{color:#777}
+.service-overview>.ed-note{max-width:none;margin:1.5rem 0 0}
+.service-process :global(.permit-pathway){margin-top:3rem}
+.service-documents{padding-block:clamp(4rem,6vw,6rem)}
+.service-documents__grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(2rem,6vw,6rem);align-items:center}
+.service-documents__grid .ed-kicker{margin:0 0 1.25rem;font-size:.7rem;font-weight:500}
+.service-documents__grid h2{max-width:22ch;margin:0;font-family:Georgia,'Times New Roman',serif;font-size:var(--brand-type-section);font-weight:400;letter-spacing:-.035em;line-height:1.2}
+.service-documents__lead{display:grid;gap:.4rem;margin:1.5rem 0;color:#62625c;font-size:.88rem;line-height:1.8}
+.service-documents__list{list-style:none;margin:0 0 2rem;padding:0}
+.service-documents__list li{display:flex;gap:1.5rem;padding:1rem 0;border-bottom:1px solid #d4d3cf;color:#555;font-size:.88rem;line-height:1.7}
+.service-documents__list li>span{flex:none;color:#888;font-size:.66rem}
+.service-documents__scope{margin:1.5rem 0 0;color:#777;font-size:.73rem;line-height:1.8}
+.service-documents__grid figure{width:min(100%,33rem);aspect-ratio:4/3;margin:0;justify-self:end;overflow:hidden;border-radius:.75rem}
+.service-documents__grid figure :global(img){width:100%;height:100%;object-fit:cover}
+.service-related{padding-top:clamp(2.5rem,4vw,3.5rem)}
+.service-related>h2{margin:0 0 1.75rem;font-size:var(--brand-type-section);line-height:1.12}
+.service-related__grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.1rem;align-items:stretch}
+.service-related-card{display:flex;min-width:0;flex-direction:column;overflow:hidden;border-radius:1rem;background:#f4f3f1}
+.service-related-card__image{display:block;overflow:hidden;margin:1.2rem 1.2rem 0;aspect-ratio:16/7.5;border-radius:.35rem}
+.service-related-card__image :global(img){width:100%;height:100%;object-fit:cover;filter:grayscale(.35);transition:transform .3s var(--brand-ease)}
+.service-related-card__body{display:flex;flex:1;flex-direction:column;align-items:flex-start;padding:1rem 1.2rem 1.2rem}
+.service-related-card h3{margin:0 0 .6rem;font:400 clamp(1.15rem,1.5vw,1.4rem)/1.2 Georgia,'Times New Roman',serif;letter-spacing:-.025em}
+.service-related-card h3 a{color:#202020;text-decoration:none;font-family:Georgia,'Times New Roman',serif!important;font-weight:400!important}
+.service-related-card__body>p{margin:0 0 1rem;color:var(--brand-muted);font-size:.82rem;line-height:1.65}
+.service-related-card__link{display:inline-flex;align-items:center;gap:.55rem;margin-top:auto;padding-top:.5rem;color:#202020;font-size:.76rem;text-decoration:none}
+.service-related-card__link span{transition:transform 180ms var(--brand-ease)}
+.service-related-card__link:hover span,.service-related-card__link:focus-visible span{transform:translateX(4px)}
+@media(hover:hover){.service-related-card__image:hover :global(img){transform:scale(1.035)}}
+.service-faq__list{display:grid;gap:.75rem;margin-top:2rem}
+.service-faq-item{overflow:hidden;border:0;border-radius:.65rem;background:#f4f3f1;color:#202020;transition:background-color 250ms}
+.service-faq-item summary{display:flex;align-items:center;gap:1rem;padding:1.5rem;cursor:pointer;list-style:none}
+.service-faq-item summary::-webkit-details-marker{display:none}
+.service-faq-item summary:focus-visible{outline:2px solid #888;outline-offset:-3px;border-radius:.5rem}
+.service-faq-item__number{color:#666;font-size:.66rem;font-variant-numeric:tabular-nums}
+.service-faq-item h3{margin:0;color:#202020;font:400 1rem/1.35 var(--font-display);letter-spacing:-.02em}
+.service-faq-item__toggle{position:relative;width:1.3rem;height:1.3rem;flex-shrink:0;margin-left:auto;border:1px solid #999;border-radius:.3rem}
+.service-faq-item__toggle::before,.service-faq-item__toggle::after{position:absolute;top:50%;left:50%;width:.55rem;height:1px;background:#444;content:"";transform:translate(-50%,-50%)}
+.service-faq-item__toggle::after{transform:translate(-50%,-50%) rotate(90deg);transition:transform 250ms}
+.service-faq-item[open] .service-faq-item__toggle::after{transform:translate(-50%,-50%)}
+.service-faq-item__body{padding:0 3rem 1.5rem 3.6rem}
+.service-faq-item__body p{width:100%;max-width:none;margin:0;color:#555;font-size:.86rem;line-height:1.85}
+@supports(interpolate-size:allow-keywords){.service-faq-item{interpolate-size:allow-keywords}.service-faq-item::details-content{height:0;opacity:0;overflow:clip;transition:height 360ms cubic-bezier(.22,1,.36,1),opacity 360ms,content-visibility 360ms allow-discrete}.service-faq-item[open]::details-content{height:auto;opacity:1}}
+.detail-consult{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:clamp(3rem,6vw,6rem)}
+.detail-consult h2{font-size:clamp(1.6rem,3vw,2.45rem);margin:0 0 .65rem}
+.detail-consult p{margin:0;max-width:58ch}
+.detail-consult .ed-button{margin:0}
+@media(max-width:850px){.service-overview__grid{grid-template-columns:1fr}.service-overview-card{min-height:0}.service-overview-card h3{margin-top:1.75rem}.service-overview__pair{min-height:0;grid-template-rows:auto auto}.service-faq-item summary{padding:1.25rem}.service-faq-item__body{padding-left:3.3rem;padding-right:1.25rem}}
+@media(max-width:900px){.service-related__grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:850px){.service-documents__grid{grid-template-columns:1fr;gap:2rem}.service-documents__grid figure{width:min(100%,33rem);justify-self:start;aspect-ratio:16/9}}
+@media(max-width:700px){.advertising-grid{grid-template-columns:1fr}.service-related__grid{grid-template-columns:1fr}}
+</style>

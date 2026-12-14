@@ -1,0 +1,18 @@
+---
+import {Image} from 'astro:assets';
+import {INDUSTRIES,industryUrl} from '../../data/industries';
+import {industryImages} from '../../data/industry-images';
+import type {Locale} from '../../data/site';
+interface Props{locale:Locale}
+const {locale}=Astro.props,id=locale==='id';
+---
+<div class="industry-cover-grid">{INDUSTRIES.map(industry=><article class="industry-cover-card">
+ <h3><a href={industryUrl(industry,locale)}>{industry.content[locale].short}</a></h3>
+ <span class="industry-cover-card__pill">{industry.services.length} {id?'layanan terkait':'related services'}</span>
+ <p>{industry.content[locale].description}</p>
+ <a class="industry-cover-card__image" href={industryUrl(industry,locale)} tabindex="-1" aria-hidden="true"><Image src={industryImages[industry.id]} alt="" widths={[480,800]} sizes="(min-width:1000px) 30vw,(min-width:600px) 45vw,90vw" loading="lazy" quality={82}/><span><span class="industry-cover-card__label">{id?'Jelajahi industri':'Explore industry'}</span> <span aria-hidden="true">→</span></span></a>
+</article>)}</div>
+<style>
+.industry-cover-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.25rem;max-width:71rem;margin:2.5rem auto 0}.industry-cover-card{display:flex;flex-direction:column;align-items:start;padding:1.4rem;border-radius:.85rem;background:#f4f3f1;color:#202020;transform:none}.industry-cover-card h3{margin:0;font:400 clamp(1.3rem,1.8vw,1.75rem)/1.25 var(--font-display);letter-spacing:-.025em}.industry-cover-card h3 a{text-decoration:none}.industry-cover-card__pill{margin-top:.65rem;padding:.5rem .85rem;border:1px solid #d3d2ce;border-radius:3rem;background:#ffffff60;font-size:.65rem;color:#555}.industry-cover-card>p{font-size:.84rem;line-height:1.7;color:#555;margin:1rem 0 1.25rem}.industry-cover-card__image{position:relative;display:block;width:100%;margin-top:auto;aspect-ratio:3/2;border-radius:.5rem;overflow:hidden}.industry-cover-card__image :global(img){width:100%;height:100%;object-fit:cover;filter:brightness(.8)}.industry-cover-card__image>span{position:absolute;inset:auto 0 0;padding:2rem 1rem 1rem;background:linear-gradient(transparent,#000b);color:white;font-size:.7rem}.industry-cover-card a:focus-visible{outline:2px solid #333;outline-offset:4px}
+@media(max-width:1000px){.industry-cover-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.industry-cover-grid{grid-template-columns:1fr}.industry-cover-card{padding:1.4rem}.industry-cover-card h3{min-height:0}}
+</style>

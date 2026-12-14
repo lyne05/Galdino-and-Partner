@@ -1,0 +1,86 @@
+---
+import type { Locale } from '../../data/site';
+import ArrowIcon from '../icons/ArrowIcon.astro';
+interface Props { locale: Locale; kicker?: string; title?: string; intro?: string; showNumbers?: boolean; showLink?: boolean; light?: boolean; cards?: boolean; }
+const { locale, kicker, title, intro, showNumbers = true, showLink = true, light = false, cards = false } = Astro.props;
+const id = locale === 'id';
+const steps = id ? [
+  ['01', 'Ceritakan izin yang dibutuhkan', 'Sampaikan aktivitas, lokasi, skala, dan target waktu.'],
+  ['02', 'Terima peta persyaratan', 'Kami petakan jalur izin, dokumen, biaya, dan dependensinya.'],
+  ['03', 'Dokumen disiapkan & diajukan', 'Tim menyiapkan kelengkapan dan mengawal pengajuan sesuai ruang lingkup.'],
+  ['04', 'Pantau progres sampai tindak lanjut', 'Anda menerima progres dan kewajiban setelah izin terbit.'],
+] : [
+  ['01', 'Tell us the permit you need', 'Share the activity, location, scale, and target timeline.'],
+  ['02', 'Receive a requirement map', 'We map the permit pathway, documents, costs, and dependencies.'],
+  ['03', 'Documents are prepared and filed', 'The team prepares requirements and guides filing within scope.'],
+  ['04', 'Track progress through follow-up', 'You receive progress updates and post-issuance obligations.'],
+];
+---
+
+<section class:list={['process-section','home-section',light&&'process-section--light',cards&&'process-section--cards']} aria-labelledby="process-title">
+  <div class="container-shell">
+    <header class:list={['process-section__header',intro&&'process-section__header--with-intro']} data-home-reveal>
+      <div><p class="home-kicker home-kicker--light">{kicker || (id ? 'Cara memulai' : 'How to begin')}</p>
+      <h2 id="process-title" class="home-heading home-heading--light">{title || (id ? 'Proses yang terlihat. Tanggung jawab yang jelas.' : 'A visible process. Clear responsibility.')}</h2></div>
+      {intro&&<p class="process-section__intro">{intro}</p>}
+    </header>
+    <ol class:list={["process-rail", !showNumbers && "process-rail--unnumbered"]}>
+      {steps.map(([number, title, description]) => (
+        <li data-home-reveal>
+          {showNumbers && <span class="process-rail__number">{number}</span>}
+          <div>
+            <h3>{title}</h3>
+            <p>{description}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+    {showLink&&<a class="process-section__link ed-button" href={`/${locale}/contact/`}>
+      {id ? 'Mulai asesmen kebutuhan izin' : 'Start a permit-needs assessment'} <ArrowIcon />
+    </a>}
+  </div>
+</section>
+
+<style>
+  .process-section { padding-block: var(--brand-section-space); position: relative; overflow: clip; background: var(--brand-black); color: #fff; }
+  .process-section::before { position: absolute; top: 0; right: 7%; width: 22%; height: .3rem; background: var(--brand-red); content: ''; }
+  .process-section__header { display: block; }
+  .process-section__header h2 { max-width: 18ch; margin: 0; color: #fff; font-family: var(--font-display); font-size: var(--brand-type-section); font-weight: 570; letter-spacing: -.035em; line-height: 1.02; }
+  .process-section .home-kicker { display: flex; align-items: center; gap: .7rem; margin: 0 0 1.25rem; color: #fff; font-size: .7rem; font-weight: 820; letter-spacing: .12em; text-transform: uppercase; line-height: 1.35; }
+  .process-section .home-kicker::before { content: ""; width: 1.65rem; height: 2px; background: var(--brand-red-bright); }
+  .process-rail.process-rail--unnumbered li { grid-template-columns: 1fr; }
+  .process-rail { display: grid; margin: clamp(2.75rem, 4.5vw, 4rem) 0 0; padding: 0; border-top: 1px solid rgb(255 255 255 / .2); list-style: none; }
+  .process-rail li { display: grid; grid-template-columns: 3.5rem 1fr; gap: 1rem; padding-block: 1.5rem; border-bottom: 1px solid rgb(255 255 255 / .2); }
+  .process-rail__number { color: var(--brand-red-bright); font-family: var(--font-display); font-size: 1rem; font-weight: 760; letter-spacing: .04em; }
+  .process-rail h3 { max-width: 16ch; margin: 0; font-family: var(--font-display); font-size: var(--brand-type-card); font-weight: 600; letter-spacing: -.025em; line-height: 1.05; }
+  .process-rail p { max-width: 25rem; margin: .75rem 0 0; color: rgb(255 255 255 / .58); font-size: .9rem; line-height: 1.55; }
+  .process-section__link { min-height: 2.75rem; display: inline-flex; align-items: center; gap: .6rem; margin-top: 2rem; color: #fff; font-size: .85rem; font-weight: 780; text-decoration:none; text-decoration-color: var(--brand-red); text-decoration-thickness: 2px; text-underline-offset: .35rem; }
+  .process-section__link :global(.arrow-icon) { transition: transform 170ms var(--brand-ease); }
+  .process-section--light { background: #fff; color: #202020; }
+  .process-section--light::before { background: #202020; }
+  .process-section--light .process-section__header h2,.process-section--light .home-kicker,.process-section--light .process-rail h3 { color: #202020; }
+  .process-section--light .home-kicker::before { background: #202020; }
+  .process-section--light .process-rail { border-color: #deddda; }
+  .process-section--light .process-rail li { border-color: #deddda; }
+  .process-section--light .process-rail p { color: #56565b; }
+  .process-section--cards .process-section__header { display:block; }
+  .process-section--cards .process-section__header--with-intro { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:clamp(2rem,5vw,5rem); align-items:end; }
+  .process-section--cards .process-section__intro { max-width:47ch; margin:0; color:#555; font-size:.88rem; line-height:1.8; }
+  .process-section--cards .process-rail { grid-template-columns:repeat(4,minmax(0,1fr)); gap:1rem; margin-top:2.75rem; border:0; }
+  .process-section--cards .process-rail li { position:relative; isolation:isolate; overflow:hidden; display:flex; flex-direction:column; min-height:15rem; padding:1.4rem; border:1px solid #e4e3df; border-radius:.75rem; background:linear-gradient(#f5f5f3,#fafaf9 55%,#fff); }
+  .process-section--cards .process-rail li::before { content:""; position:absolute; z-index:-1; inset:2.8rem 0 auto; height:2.5rem; background-image:radial-gradient(#c9c9c3 1px,transparent 1px); background-size:5px 5px; mask-image:linear-gradient(transparent,#0006,transparent); opacity:.6; pointer-events:none; }
+  .process-section--cards .process-rail__number { color:#555; font-family:var(--font-display); font-size:1.2rem; }
+  .process-section--cards .process-rail h3 { max-width:none; margin:2.2rem 0 .8rem; font-size:clamp(1.25rem,1.6vw,1.65rem); line-height:1.25; }
+  .process-section--cards .process-rail p { margin:0; font-size:.84rem; line-height:1.75; color:#555; }
+  @media (hover: hover) and (pointer: fine) { .process-section__link:hover :global(.arrow-icon) { transform: translateX(3px); } }
+  @media (min-width: 800px) {
+    .process-rail { grid-template-columns: repeat(4, 1fr); }
+    .process-rail li { grid-template-columns: 1fr; align-content: start; min-height: 15rem; padding: 1.5rem 1.4rem 1.5rem 0; border-right: 1px solid rgb(255 255 255 / .2); border-bottom: 0; }
+    .process-rail li:not(:first-child) { padding-left: 1.4rem; }
+    .process-rail li:last-child { border-right: 0; }
+    .process-rail h3 { margin-top: 1.8rem; }
+    .process-rail--unnumbered h3 { margin-top: 0; }
+  }
+  @media (max-width: 1000px) { .process-section--cards .process-rail { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  @media (max-width: 700px) { .process-section--cards .process-section__header { grid-template-columns:1fr; gap:1.5rem; } .process-section--cards .process-rail { grid-template-columns:1fr; } .process-section--cards .process-rail li { min-height:0; } .process-section--cards .process-rail h3 { margin-top:1.5rem; } }
+</style>

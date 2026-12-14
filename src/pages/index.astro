@@ -1,0 +1,18 @@
+---
+const destination = `/id/${Astro.url.search}${Astro.url.hash}`;
+---
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="refresh" content={`0;url=${destination}`} />
+    <link rel="canonical" href="https://galdino.co.id/id/" />
+    <title>Galdino &amp; Partner</title>
+    <script is:inline define:vars={{ destination }}>window.location.replace(destination);</script>
+    <style>html,body{margin:0;min-height:100%;background:#fff}body{visibility:hidden}</style>
+  </head>
+  <body>
+    <a href={destination}>Galdino &amp; Partner</a>
+  </body>
+</html>

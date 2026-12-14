@@ -1,0 +1,40 @@
+---
+import { Image } from 'astro:assets';
+import { INDUSTRIES, industryUrl } from '../../data/industries';
+import { industryImages } from '../../data/industry-images';
+import type { Locale } from '../../data/site';
+import ArrowIcon from '../icons/ArrowIcon.astro';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const id = locale === 'id';
+const rows = [INDUSTRIES.filter((_,i)=>i%2===0),INDUSTRIES.filter((_,i)=>i%2===1)];
+---
+<section class="home-industries home-section" aria-labelledby="home-industries-title">
+ <header class="container-shell home-industries__header">
+  <div data-home-reveal><p class="home-kicker">{id?'Industri yang kami dampingi':'Industries we support'}</p><h2 id="home-industries-title" class="home-heading">{id?'Dukungan lintas industri.':'Support across industries.'}</h2></div>
+  <div class="home-industries__actions"><a class="home-rule-link" href={`/${locale}/industries/`}>{id?'Lihat seluruh industri':'View all industries'}<ArrowIcon/></a></div>
+ </header>
+ <div class="industry-wall" aria-label={id?'Pilihan industri':'Explore industries'}>
+  {rows.map((row,r)=><div class:list={['industry-lane',r===1&&'industry-lane--reverse']}>
+   {[0,1].map(copy=><div class="industry-lane__group" aria-hidden={copy===1?'true':undefined}>
+    {[...row,...row,...row].map(industry=><a class="industry-tile" href={industryUrl(industry,locale)} tabindex={copy===1?-1:undefined}>
+     <Image src={industryImages[industry.id]} alt="" widths={[400,640,900]} sizes="(max-width:640px) 72vw,32vw" loading="eager" quality={80}/>
+     <span>{industry.content[locale].short}</span>
+    </a>)}
+   </div>)}
+  </div>)}
+ </div>
+</section>
+<style>
+.home-industries{background:#fff;overflow:hidden}.home-industries__header{display:flex;justify-content:space-between;align-items:end;gap:2rem;margin-bottom:2.8rem}.home-industries__header>a{flex-shrink:0;margin-bottom:.4rem}
+.industry-wall{display:grid;--industry-gap:.85rem;gap:var(--industry-gap);overflow:hidden;padding-block:.25rem}
+.industry-lane{display:flex;gap:var(--industry-gap);width:max-content;animation:industry-drift 150s linear infinite}.industry-lane--reverse{animation-direction:reverse;animation-duration:170s}.industry-lane__group{display:flex;gap:var(--industry-gap)}
+.industry-tile{position:relative;display:grid;place-items:center;flex:0 0 auto;width:clamp(14rem,24vw,22rem);height:clamp(10rem,15vw,13.5rem);overflow:hidden;border-radius:.65rem;color:#fff;text-decoration:none;background:#202020;isolation:isolate}
+.industry-tile :global(img){position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;filter:none;transition:transform 700ms cubic-bezier(.22,1,.36,1)}.industry-tile::before{content:'';position:absolute;inset:0;z-index:-1;background:#0009;transition:background 300ms}
+.industry-tile span{padding:1rem;text-align:center;font-family:var(--font-display);font-size:clamp(1rem,1.4vw,1.3rem);line-height:1.2;text-wrap:balance}
+.industry-tile:is(:hover,:focus-visible) :global(img){transform:scale(1.045)}.industry-tile:focus-visible{outline:3px solid #fff;outline-offset:-6px}
+.home-industries__actions{display:flex;flex-direction:column;align-items:flex-end;gap:1.2rem}
+@keyframes industry-drift{to{transform:translateX(calc(-50% - var(--industry-gap) / 2))}}
+@media(max-width:640px){.home-industries__header{align-items:start;flex-direction:column;gap:1.3rem}.home-industries__actions{align-items:flex-start;gap:1rem}.industry-tile{width:62vw;height:10.5rem}.industry-wall{--industry-gap:.6rem}}
+@media(prefers-reduced-motion:reduce){.industry-lane{animation:none;width:100%}.industry-lane__group{flex-wrap:wrap;justify-content:center;width:100%}.industry-lane__group[aria-hidden=true]{display:none}.industry-tile{width:min(42vw,29rem)}.industry-tile :global(img){transition:none}.industry-wall{mask-image:none}}
+</style>

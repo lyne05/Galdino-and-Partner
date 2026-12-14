@@ -1,0 +1,81 @@
+---
+import {Image} from 'astro:assets';
+import portrait from '../../assets/team-hans-galdino.webp';
+import {ABOUT} from '../../data/about';
+import type {Locale} from '../../data/site';
+import ArrowIcon from '../icons/ArrowIcon.astro';
+interface Props{locale:Locale}
+const {locale}=Astro.props,id=locale==='id',c=ABOUT[locale];
+---
+<div class="editorial founder-story">
+<div class="container-shell">
+<section class="ed-section founder-note"><figure class="founder-note__visual"><Image src={portrait} alt="Hans Galdino" widths={[400,700,1000]} sizes="(min-width:800px) 40vw, 100vw" loading="lazy" quality={82}/><figcaption><span class="founder-note__name">Hans Galdino</span><span class="founder-note__role">{id?'Pendiri & CEO':'Founder & CEO'}</span><a href={'/'+locale+'/profile/hans-galdino/'} aria-label={id?'Lihat profil Hans Galdino':'View Hans Galdino’s profile'}><ArrowIcon direction="up-right"/></a></figcaption></figure><div><p class="ed-kicker">{id?'Tentang pendiri':'About the founder'}</p><h2>{id?'Hans Galdino, pendiri Galdino & Partner.':'Hans Galdino, founder of Galdino & Partner.'}</h2><div class="founder-note__copy">{id?<><p>Sejak 2015, Hans mendampingi pelaku usaha memahami kebutuhan perizinan. Ia membantu memetakan dokumen dan tahapan yang perlu dilalui. Fokusnya adalah menghubungkan rencana usaha dengan proses perizinan dalam satu konteks.</p><p>Sebagai pendiri Galdino & Partner, ia mengembangkan pendekatan yang melihat keterkaitan antarbidang. Kebutuhan ruang, bangunan, lingkungan, dan operasional sering berjalan beriringan. Karena itu, ia mendorong setiap proses dijelaskan dengan bahasa yang mudah dipahami dan tindak lanjut yang jelas.</p></>:<><p>Since 2015, Hans has helped businesses understand their licensing needs. He helps map the documents and steps involved. His focus is connecting business plans with the licensing process as one clear picture.</p><p>As founder of Galdino & Partner, he has developed an approach that recognises how different fields connect. Spatial, building, environmental and operational needs often move together. He aims to explain each process in plain language and make follow-up steps clear.</p></>}</div></div></section>
+<section class="ed-section story-timeline"><header class="story-timeline__intro"><p class="ed-kicker">{id?'Perjalanan kami':'Our story'}</p><h2>{id?'Dari langkah pertama hingga kebutuhan yang lebih luas.':'From the first step to broader needs.'}</h2><p class="story-timeline__lead">{id?'Perjalanan kami dimulai dengan membantu mengurus legalitas usaha. Seiring kebutuhan klien berkembang, kami memperluas pendampingan ke bidang lain dan menghubungkan setiap proses agar langkah berikutnya lebih mudah dipahami.':'We began by helping businesses organise their legal requirements. As clients’ needs grew, we expanded into other areas and connected each process so the next steps are easier to understand.'}</p></header><div class="story-timeline__principles">{c.milestones.map(([year,title,copy],index)=><details class="story-point" name="about-story" open={index===0}><summary><span class="story-point__number">{year}</span><h3>{title}</h3><span class="story-point__toggle" aria-hidden="true"></span></summary><div class="story-point__body"><p>{copy}</p></div></details>)}</div></section>
+<section class="ed-section principles"><header class="principles__intro"><p class="ed-kicker">{id?'Prinsip kerja':'Working principles'}</p><h2>{id?'Hal yang kami jaga dalam setiap pendampingan.':'What guides every engagement.'}</h2><p>{id?'Kami memahami konteks usaha, menyusun langkah yang perlu didahulukan, lalu menjaga tindak lanjut tetap jelas.':'We understand the business context, set a clear order for the work, and keep follow-up visible.'}</p></header><ol class="principles__timeline">{c.principles.map(([title,copy],i)=><li><span class="principles__number">0{i+1}</span><h3>{title}</h3><p>{copy}</p></li>)}</ol></section>
+</div></div>
+<style>
+.founder-story{background:var(--brand-paper)}
+.founder-note{display:grid;width:min(100%,68rem);grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(1.5rem,3vw,2.75rem);align-items:center;margin-inline:auto;padding-block:clamp(2rem,4vw,3rem)}
+.founder-note__visual{position:relative;margin:0;width:100%;max-width:22rem;aspect-ratio:4/5;justify-self:center;overflow:hidden;border:1px solid #e2e2e0;border-radius:.85rem;background:#f0f0ee}
+.founder-note__visual :global(img){display:block;width:100%;height:100%;object-fit:cover;object-position:center 28%;filter:grayscale(1) contrast(1.02);transition:transform 320ms var(--brand-ease)}
+.founder-note__visual figcaption{position:absolute;right:.7rem;bottom:.7rem;left:.7rem;min-height:6.25rem;display:grid;grid-template-columns:minmax(0,1fr) 2.75rem;align-content:center;align-items:center;gap:.22rem .75rem;padding:.8rem 1rem;border-radius:.7rem;background:#fff;box-shadow:0 4px 16px #00000012}
+.founder-note__name{font-family:var(--font-sans);font-size:.95rem;line-height:1.3;color:#202020}
+.founder-note__role{grid-column:1;color:#666;font-size:.74rem;line-height:1.4}
+.founder-note__visual figcaption a{grid-column:2;grid-row:1/3;justify-self:center;align-self:center;display:grid;place-items:center;width:2.75rem;height:2.75rem;aspect-ratio:1;border-radius:50%;background:#292929;color:#fff}
+.founder-note__visual figcaption a :global(svg){width:1.15rem;height:1.15rem;transition:transform 180ms var(--brand-ease)}
+.founder-note__visual:hover figcaption a :global(svg),.founder-note__visual:focus-within figcaption a :global(svg){transform:translateY(-3px)}
+.founder-note__visual:hover :global(img){transform:scale(1.025)}
+.founder-note h2{max-width:22ch;font-size:clamp(1.7rem,2.6vw,2.3rem);line-height:1.16}
+.founder-note__copy{max-width:58ch;margin-top:1rem;color:var(--brand-muted);font-size:.92rem;line-height:1.7}
+.founder-note__copy p{margin:0;text-align:justify;text-justify:inter-word}.founder-note__copy p+p{margin-top:.85rem}
+.story-timeline{display:grid;grid-template-columns:.8fr 1.2fr;gap:clamp(3rem,7vw,7rem);align-items:start}
+.story-timeline__intro{position:sticky;top:7rem}
+.story-timeline__intro h2{max-width:13ch;margin-top:1.2rem}
+.story-timeline__lead{max-width:27rem;margin:1.5rem 0 0;color:var(--brand-muted);font-size:.88rem;line-height:1.8}
+.story-timeline__principles{display:grid;gap:.75rem}
+.story-point{border:0;border-radius:.65rem;background:#202020;color:#f6f5f1;transition:background-color 250ms}
+.story-point summary{display:flex;align-items:center;gap:1rem;padding:1.5rem;cursor:pointer;list-style:none}
+.story-point summary::-webkit-details-marker{display:none}
+.story-point summary:focus-visible{outline:2px solid #888;outline-offset:4px;border-radius:.5rem}
+.story-point__number{min-width:4.3rem;color:#aaa;font-size:.68rem;font-variant-numeric:tabular-nums}
+.story-point h3{margin:0;font:400 1.2rem/1.3 var(--font-display);color:#f6f5f1}
+.story-point__toggle{position:relative;width:1.3rem;height:1.3rem;flex-shrink:0;border:1px solid #b9b9b5;border-radius:.3rem;margin-left:auto}
+.story-point__toggle::before,.story-point__toggle::after{content:'';position:absolute;top:50%;left:50%;width:.55rem;height:1px;background:#ddd;transform:translate(-50%,-50%)}
+.story-point__toggle::after{transform:translate(-50%,-50%) rotate(90deg);transition:transform 250ms}
+.story-point[open] .story-point__toggle::after{transform:translate(-50%,-50%) rotate(0)}
+.story-point__body{padding:0 3rem 1.5rem 5.8rem}
+.story-point__body p{margin:0;color:#c5c5c1;font-size:.86rem;line-height:1.85}
+@supports(interpolate-size:allow-keywords){.story-point{interpolate-size:allow-keywords}.story-point::details-content{height:0;opacity:0;overflow:clip;transition:height 360ms cubic-bezier(.22,1,.36,1),opacity 360ms,content-visibility 360ms allow-discrete}.story-point[open]::details-content{height:auto;opacity:1}}
+.principles{display:block;padding-top:clamp(3rem,6vw,6rem)}
+.principles__intro{display:flex;width:100%;max-width:54rem;flex-direction:column;align-items:center;margin:0 auto clamp(4rem,7vw,7rem);text-align:center}
+.principles__intro .ed-kicker{display:flex;justify-content:center;align-items:center;gap:.8rem;margin-bottom:1.4rem}
+.principles__intro .ed-kicker::before{content:'';width:1.8rem;height:2px;background:var(--brand-black)}
+.principles__intro h2{width:100%;max-width:28ch;margin:0 auto;font-size:clamp(2rem,3.5vw,3rem);line-height:1.14;text-align:center}
+.principles__intro>p:last-child{width:100%;max-width:58ch;margin:1.5rem auto 0;color:var(--brand-muted);font-size:.95rem;line-height:1.7;text-align:center}
+.principles__timeline{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.5rem;list-style:none;padding:0;margin:0}
+.principles__timeline::before{position:absolute;top:0;right:0;left:0;height:1px;background:var(--brand-line-strong);content:''}
+.principles__timeline li{position:relative;min-width:0;padding-top:2rem}
+.principles__timeline li::before{position:absolute;top:-.25rem;left:0;width:.5rem;height:.5rem;background:#454545;content:''}
+.principles__number{display:block;margin-bottom:2rem;color:var(--brand-black);font-size:.82rem;font-variant-numeric:tabular-nums}
+.principles__timeline h3{margin:0 0 .75rem;font:400 1.35rem/1.25 var(--font-display);color:var(--brand-black)}
+.principles__timeline li>p{max-width:32ch;margin:0;color:var(--brand-muted);font-size:.88rem;line-height:1.7}
+@media(max-width:800px){
+ .founder-note,.story-timeline,.principles{grid-template-columns:1fr;gap:1.5rem}
+ .founder-note__visual{max-width:22rem}
+ .founder-note h2{max-width:none}
+ .founder-note__copy{font-size:.9rem;line-height:1.65;margin-top:.85rem}
+ .story-timeline__intro{position:static}
+ .story-timeline__intro h2{max-width:22ch}
+ .story-point summary{padding:1.25rem}
+ .story-point__body{padding-left:5.3rem;padding-right:1.25rem}
+ .principles__intro{margin-bottom:3.5rem}
+ .principles__timeline{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:2rem}
+ .principles__timeline::before{right:auto;bottom:0;left:.22rem;width:1px;height:auto}
+ .principles__timeline li{padding:0 0 0 1.5rem}
+ .principles__timeline li::before{top:.15rem;left:0}
+ .principles__number{margin-bottom:1rem}
+}
+@media(max-width:560px){.story-point summary{gap:.75rem}.story-point__number{min-width:3.5rem}.story-point h3{font-size:1.05rem}.story-point__body{padding-left:4.8rem}}
+@media(max-width:560px){.principles__timeline{grid-template-columns:1fr;row-gap:1.6rem}}
+@media(prefers-reduced-motion:reduce){.founder-note__visual :global(img),.founder-note__visual figcaption a :global(svg),.story-point,.story-point::details-content,.story-point__toggle::after{transition:none}}
+</style>

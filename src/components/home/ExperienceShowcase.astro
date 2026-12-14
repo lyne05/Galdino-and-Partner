@@ -1,0 +1,125 @@
+---
+import { Image } from 'astro:assets';
+import {experienceExamples} from '../../data/experience-examples';
+import {exampleDetailUrl} from '../../data/experience-example-details';
+import {serviceActivityImage} from '../../data/service-images';
+import {serviceStockImages} from '../../data/service-stock-images';
+import {categoryById} from '../../data/service-catalog';
+import {serviceById} from '../../data/services';
+import type { Locale } from '../../data/site';
+import ArrowIcon from '../icons/ArrowIcon.astro';
+
+interface Props { locale: Locale; }
+const { locale } = Astro.props;
+const id = locale === 'id';
+const items = experienceExamples.slice(0,3).map(example=>{
+  const service=serviceById(example.service);
+  if(!service) throw new Error('Unknown example service: '+example.service);
+  const useActivityPhoto=service.category==='iso'||example.useActivityPhoto===true;
+  const photo=useActivityPhoto?serviceActivityImage(service):serviceStockImages[service.id]??serviceActivityImage(service);
+  return {image:photo.image,type:categoryById(service.category).content[locale].title,year:example.year,title:example.title[locale],description:example.description[locale],company:example.company,alt:example.title[locale],url:exampleDetailUrl(example.slug,locale)};
+});
+---
+
+<section class="experience-section home-section" aria-labelledby="experience-title">
+  <div class="container-shell experience-section__inner">
+    <header class="experience-section__header" data-home-reveal>
+      <div class="experience-section__topline">
+        <p class="home-kicker">Our Experiences</p>
+        <a class="home-rule-link" href={`/${locale}/projects/`}>
+          {id ? 'Lihat Seluruh Pengalaman' : 'View All Experience'} <ArrowIcon />
+        </a>
+      </div>
+      <h2 id="experience-title" class="home-heading">
+        {id ? 'Pengalaman Kami.' : 'Our Past Cases.'}
+      </h2>
+    </header>
+
+    <div class="experience-grid">
+      {items.map((item, index) => (
+        <article class:list={['experience-card', index === 0 && 'experience-card--featured']} data-home-reveal>
+          <a href={item.url}>
+            <figure class="experience-card__visual">
+              <Image
+                src={item.image}
+                alt={item.alt}
+                widths={[480, 720, 960, 1280]}
+                sizes="(min-width: 1000px) 50vw, (min-width: 680px) 70vw, 86vw"
+                loading="lazy"
+                quality={82}
+              />
+            </figure>
+            <div class="experience-card__shade" aria-hidden="true"></div>
+            <div class="experience-card__content">
+              <div class="experience-card__meta"><span>{item.type}</span><span>{item.year}</span></div>
+              <h3>{item.title}</h3>
+              <p>{item.description}</p>
+              <span class="experience-card__action" aria-hidden="true"><ArrowIcon direction="right" /></span>
+            </div>
+          </a>
+        </article>
+      ))}
+    </div>
+
+    <p class="experience-section__note">
+      {id
+        ? 'Pendekatan disesuaikan dengan kegiatan, lokasi, dan kebutuhan setiap bisnis.'
+        : 'Our approach adapts to the activities, location, and needs of each business.'}
+    </p>
+  </div>
+</section>
+
+<style>
+  .experience-section { --home-black:var(--brand-black);--home-red:var(--brand-red);--home-muted:var(--brand-muted);--home-line:var(--brand-line);--home-ease:var(--brand-ease);background:var(--brand-paper); }
+  .experience-section.home-section { padding-block:var(--brand-section-space); }
+  .experience-section__inner { display: grid; gap: clamp(1.5rem, 2.5vh, 2.25rem); }
+  .experience-section__header { display: grid; gap: 0; }
+  .experience-section__topline { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; position:relative; padding-bottom: 0; border-bottom: 0; }
+  .experience-section .home-kicker { display:inline-flex;align-items:center;gap:.7rem;margin:0;color:var(--home-black);font-size:.7rem;font-weight:500;letter-spacing:.12em;line-height:1.35;text-transform:uppercase; }
+  .experience-section .home-kicker { transform:translateY(.25rem); }
+  .experience-section .home-kicker::before { width:1.8rem;height:2px;flex:0 0 auto;background:var(--home-red);content:''; }
+  .experience-section .home-heading { max-width:18ch;margin:1.25rem 0 0;font-family:var(--font-display);font-size:var(--brand-type-section);font-weight:400;letter-spacing:-.035em;line-height:1.02;text-wrap:balance; }
+  .experience-section__header :global(.home-heading) { max-width: 17ch; margin-top: 0; }
+  .experience-section .home-rule-link { position:relative;width:fit-content;min-height:2.75rem;display:inline-flex;align-items:center;gap:.55rem;color:var(--home-black);font-size:.78rem;font-weight:500;text-decoration:none; }
+  .experience-section .home-rule-link::after { position:absolute;right:0;bottom:-.35rem;left:0;height:1px;background:var(--home-red);content:'';transform:scaleX(.25);transform-origin:left;transition:transform 190ms var(--home-ease); }
+  .experience-section .home-rule-link > :global(.arrow-icon) { transition:transform 170ms var(--home-ease); }
+  .experience-grid { display: grid; gap: .8rem; }
+  .experience-card { border-radius:.75rem;position:relative;min-width:0;overflow:hidden;background:var(--home-black); }
+  .experience-card > a { position:relative;height:100%;display:block;overflow:hidden;color:#fff;text-decoration:none; }
+  .experience-card__visual { position: absolute; inset: 0; margin: 0; }
+  .experience-card__visual :global(img) { width:100%;height:100%;object-fit:cover;filter:saturate(1) contrast(1.08) brightness(.68);transition:filter 260ms var(--home-ease),transform 320ms var(--home-ease); }
+  .experience-card__shade { position:absolute;inset:0;background:linear-gradient(180deg,rgb(11 11 12 / .03) 15%,rgb(11 11 12 / .3) 45%,rgb(11 11 12 / .94) 100%); }
+  .experience-card__content { position:absolute;inset:auto 0 0;z-index:1;padding:clamp(1.35rem,2.5vw,2rem); }
+  .experience-card__meta { display:flex;align-items:center;justify-content:space-between;gap:1rem;color:rgb(255 255 255 / .94);font-size:.68rem;font-weight:720;letter-spacing:.09em;line-height:1.4;text-transform:uppercase; }
+  .experience-card h3 { max-width:21ch;margin:.65rem 0 0;font-family:var(--font-display);font-size:clamp(1.3rem,2vw,2rem);font-weight:400;letter-spacing:-.018em;line-height:1.16;text-wrap:pretty;text-shadow:0 1px 3px rgb(0 0 0 / .25); }
+  .experience-card p { max-width:36rem;margin:.5rem 0 0;color:rgb(255 255 255 / .9);font-size:.84rem;line-height:1.65; }
+  .experience-card__action { position:absolute;right:1.1rem;bottom:1.1rem;width:2.45rem;height:2.45rem;display:grid;place-items:center;border:1px solid rgb(255 255 255 / .5);background:rgb(11 11 12 / .18);transition:border-color 170ms var(--home-ease),background-color 170ms var(--home-ease),transform 170ms var(--home-ease); }
+  .experience-card__content:has(.experience-card__action) { padding-right:4.5rem; }
+  .experience-section__note { margin: 0; color: var(--home-muted); font-size: .62rem; line-height: 1.45; }
+  @media (min-width: 1000px) {
+    .experience-grid { height:clamp(24rem,48svh,31rem);grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr)); }
+    .experience-card--featured { grid-row:1 / span 2; }
+    .experience-card--featured h3 { max-width:21ch;font-size:clamp(1.9rem,2.7vw,2.65rem); }
+    .experience-card:not(.experience-card--featured) h3 { max-width:26ch;font-size:clamp(1.2rem,1.55vw,1.6rem); }
+    .experience-card:not(.experience-card--featured) p { display:none; }
+  }
+  @media (max-width:999px) {
+    .experience-grid { grid-auto-flow:column;grid-auto-columns:min(82vw,33rem);height:clamp(24rem,58vw,31rem);overflow-x:auto;padding-bottom:.7rem;scroll-snap-type:x mandatory;scrollbar-color:var(--home-red) var(--home-line); }
+    .experience-card { scroll-snap-align:start; }
+  }
+  @media (max-width:560px) {
+    .experience-section__topline { align-items:flex-start;flex-direction:column;gap:.4rem; }
+    .experience-grid { grid-auto-columns:88vw;height:26rem; }
+    .experience-card h3 { font-size:1.55rem; }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .experience-section .home-rule-link:hover::after { transform:scaleX(1); }
+    .experience-section .home-rule-link:hover > :global(.arrow-icon) { transform:translateX(3px); }
+    .experience-card:hover .experience-card__visual :global(img), .experience-card:focus-within .experience-card__visual :global(img) { filter:saturate(1) contrast(1.06) brightness(.76);transform:scale(1.025); }
+    .experience-card:hover .experience-card__action, .experience-card:focus-within .experience-card__action { border-color:var(--home-red);background:var(--home-red);transform:translateX(3px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .experience-card__visual :global(img), .experience-card__action { transform:none!important;transition-duration:.01ms; }
+  }
+@media(min-width:561px){.experience-section__topline :global(.home-rule-link){position:absolute;right:0;top:calc(50% + .75rem);transform:translateY(-50%)}}
+</style>

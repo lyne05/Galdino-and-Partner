@@ -1,0 +1,76 @@
+[
+  {
+    "route": "en/contact/",
+    "violations": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [
+              ".form-note"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.72 (foreground color: #85857b, background color: #ffffff, font size: 7.8pt (10.4px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              ".contact-process--left > .contact-process__intro[data-home-reveal=\"\"][data-astro-cid-vkla7fza=\"\"] > p"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.71 (foreground color: #85857d, background color: #ffffff, font size: 7.1pt (9.44px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "li[value=\"1\"] > .contact-process__number[aria-hidden=\"true\"]"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.48 (foreground color: #8a8a80, background color: #ffffff, font size: 9.1pt (12.16px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "li[value=\"3\"] > .contact-process__number[aria-hidden=\"true\"]"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.48 (foreground color: #8a8a80, background color: #ffffff, font size: 9.1pt (12.16px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "li[value=\"5\"] > .contact-process__number[aria-hidden=\"true\"]"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.48 (foreground color: #8a8a80, background color: #ffffff, font size: 9.1pt (12.16px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "li[value=\"2\"] > .contact-process__number[aria-hidden=\"true\"]"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.48 (foreground color: #8a8a80, background color: #ffffff, font size: 9.1pt (12.16px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "li[value=\"4\"] > .contact-process__number[aria-hidden=\"true\"]"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.48 (foreground color: #8a8a80, background color: #ffffff, font size: 9.1pt (12.16px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "li[value=\"6\"] > .contact-process__number[aria-hidden=\"true\"]"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.48 (foreground color: #8a8a80, background color: #ffffff, font size: 9.1pt (12.16px), font weight: normal). Expected contrast ratio of 4.5:1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "route": "en/blog/amdal-versus-ukl-upl/",
+    "violations": []
+  },
+  {
+    "route": "en/profile/hans-galdino/",
+    "violations": []
+  },
+  {
+    "route": "en/services/",
+    "violations": []
+  },
+  {
+    "route": "en/industries/",
+    "violations": []
+  }
+]

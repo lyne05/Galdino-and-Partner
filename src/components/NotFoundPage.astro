@@ -1,0 +1,5 @@
+---
+import SceneHero from './shared/SceneHero.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';import type {Locale} from '../data/site';interface Props{locale:Locale}const {locale}=Astro.props;const id=locale==='id';
+---
+<BaseLayout locale={locale} title={id?'Halaman Tidak Ditemukan | Galdino & Partner':'Page Not Found | Galdino & Partner'} description={id?'Halaman yang Anda cari tidak tersedia. Telusuri layanan atau kembali ke beranda.':'The requested page is unavailable. Explore services or return home.'} alternateUrl={id?'/en/':'/id/'}><SceneHero title={id?'Halaman ini tidak ditemukan.':'This page could not be found.'} description={id?'Alamat mungkin berubah atau halaman sudah tidak tersedia.':'The address may have changed or the page is unavailable.'} href={'/'+locale+'/'} action={id?'Kembali ke Home':'Return home'}/></BaseLayout>

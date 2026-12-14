@@ -1,0 +1,64 @@
+---
+import {Image} from 'astro:assets';
+import {experienceExamples} from '../../data/experience-examples';
+import {exampleDetailUrl} from '../../data/experience-example-details';
+import {serviceById} from '../../data/services';
+import {serviceActivityImage} from '../../data/service-images';
+import {serviceStockImages} from '../../data/service-stock-images';
+import {categoryById} from '../../data/service-catalog';
+import type {Locale} from '../../data/site';
+import ArrowIcon from '../icons/ArrowIcon.astro';
+interface Props {locale:Locale;serviceId:string}
+const {locale,serviceId}=Astro.props;
+const service=serviceById(serviceId);
+const id=locale==='id';
+const category=service?categoryById(service.category):undefined;
+const examples=experienceExamples.filter(example=>serviceById(example.service)?.category===service?.category).sort((a,b)=>Number(b.service===serviceId)-Number(a.service===serviceId)).slice(0,2);
+const visualFor=(example:typeof examples[number])=>service?example.useActivityPhoto?serviceActivityImage(service):serviceStockImages[service.id]??serviceActivityImage(service):undefined;
+---
+{examples.length>0&&<section class="ed-section service-experience" aria-labelledby="service-experience-title">
+ <header class="service-experience__heading">
+  <div><p class="ed-kicker">{id?'Contoh pendampingan':'Illustrative examples'}</p><h2 id="service-experience-title">{id?'Seperti apa penerapannya?':'What could it look like?'}</h2></div>
+  <a href={'/'+locale+'/projects/'} class="service-experience__more">{id?'Lihat semua contoh':'See all examples'} <ArrowIcon/></a>
+ </header>
+ <div class="service-experience__cards">
+  {examples.map(example=>{const visual=visualFor(example);return <article class="service-experience__card">
+   <a class="service-experience__link" href={exampleDetailUrl(example.slug,locale)} aria-label={(id?'Lihat proyek: ':'View project: ')+example.title[locale]}>
+    {visual&&<figure class="service-experience__visual"><Image src={visual.image} alt={visual.alt[locale]} widths={[480,720,960]} sizes="(min-width:1025px) 45vw,(min-width:601px) 48vw,100vw" loading="lazy" quality={82}/></figure>}
+    <span class="service-experience__shade" aria-hidden="true"></span>
+    <span class="service-experience__category">{category?.content[locale].title}</span>
+    <div class="service-experience__content">
+     <div class="service-experience__meta"><span>{category?.content[locale].title}</span><span>{example.year}</span></div>
+     <h3>{example.title[locale]}</h3><p>{example.description[locale]}</p>
+     <div class="service-experience__client"><span>{example.company}</span><span>{example.year}</span></div>
+     <span class="service-experience__action" aria-hidden="true"><ArrowIcon direction="up-right"/></span>
+    </div>
+   </a>
+  </article>})}
+ </div>
+</section>}
+<style>
+.service-experience{position:static;width:100%;max-width:none;margin:0;padding-top:clamp(3.25rem,6vw,6rem)}
+.service-experience__heading{display:flex;align-items:flex-start;justify-content:space-between;gap:2rem;margin-bottom:2rem}
+.service-experience__heading h2{margin:1rem 0 0;font-size:var(--brand-type-section);line-height:1.12;text-wrap:balance}
+.service-experience__more{position:relative;align-self:flex-start;flex:none;width:fit-content;min-height:1.35rem;display:inline-flex;align-items:center;gap:.55rem;margin:0;color:var(--brand-black);font-size:.78rem;font-weight:500;text-decoration:none}
+.service-experience__more::after{position:absolute;right:0;bottom:-.35rem;left:0;height:1px;background:var(--brand-black);content:"";transform:scaleX(.25);transform-origin:left;transition:transform 190ms var(--brand-ease)}
+.service-experience__more :global(.arrow-icon){transition:transform 170ms var(--brand-ease)}
+.service-experience__cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem}
+.service-experience__card{position:relative;isolation:isolate;min-width:0;min-height:clamp(24rem,30vw,29rem);overflow:hidden;border-radius:.85rem;background:#202020;color:#f6f5f1}
+.service-experience__link{position:relative;display:block;height:100%;min-height:inherit;overflow:hidden;color:#fff;text-decoration:none}
+.service-experience__visual{position:absolute;inset:0;margin:0}
+.service-experience__visual :global(img){width:100%;height:100%;object-fit:cover;filter:saturate(.32) brightness(.56);transition:transform 320ms var(--brand-ease),filter 260ms var(--brand-ease)}
+.service-experience__shade{position:absolute;inset:0;background:linear-gradient(180deg,#15151525 0%,#181818a8 32%,#181818f0 72%,#181818 100%);pointer-events:none}
+.service-experience__category{position:absolute;z-index:2;top:1.25rem;right:1.25rem;width:fit-content;max-width:calc(100% - 2.5rem);padding:.4rem .7rem;border-radius:3rem;background:#343434d9;color:#e5e5e5;font-size:.62rem;line-height:1.5;text-align:right;backdrop-filter:blur(8px)}
+.service-experience__content{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-width:0;padding:4.5rem 1.6rem 4rem}
+.service-experience__meta{display:flex;align-items:center;justify-content:space-between;align-self:stretch;gap:1rem;color:#f1f1f1;font-size:.68rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
+.service-experience__content h3{max-width:27ch;margin:.65rem 0 0;color:#fff;font:400 clamp(1.3rem,1.8vw,1.75rem)/1.25 var(--font-display);letter-spacing:-.025em}
+.service-experience__content p{max-width:38rem;margin:1.5rem 0;color:#ddd;font-size:.84rem;line-height:1.75}
+.service-experience__client{display:flex;align-items:baseline;justify-content:space-between;align-self:stretch;gap:1rem;border-top:1px solid #ffffff35;padding-top:1rem;color:#ccc;font-size:.67rem;line-height:1.6}
+.service-experience__action{position:absolute;right:1rem;bottom:.8rem;display:flex;align-items:center;justify-content:center;color:#fff}
+.service-experience__action :global(svg){width:2.5rem;height:2.5rem;padding:.65rem;border:1px solid #ffffff65;border-radius:50%;transition:background 180ms ease,transform 180ms var(--brand-ease)}
+@media(hover:hover) and (pointer:fine){.service-experience__more:hover::after{transform:scaleX(1)}.service-experience__more:hover :global(.arrow-icon){transform:translateX(3px)}.service-experience__card:hover .service-experience__visual :global(img),.service-experience__card:focus-within .service-experience__visual :global(img){filter:saturate(.42) brightness(.62);transform:scale(1.025)}.service-experience__card:hover .service-experience__action :global(svg),.service-experience__card:focus-within .service-experience__action :global(svg){background:#ffffff20;transform:translateY(-4px)}}
+@media(max-width:700px){.service-experience__heading{align-items:flex-start;flex-direction:column;gap:1.25rem}.service-experience__cards{grid-template-columns:1fr;gap:1.5rem}.service-experience__card,.service-experience__link{min-height:28rem}.service-experience__content{padding:4rem 1.5rem}}
+@media(prefers-reduced-motion:reduce){.service-experience__visual :global(img),.service-experience__action :global(svg){transform:none!important;transition-duration:.01ms}}
+</style>

@@ -1,0 +1,19 @@
+---
+import {getPublishedPosts} from '../../utils/blog';
+import type {Locale} from '../../data/site';
+import InsightCard from '../blog/InsightCard.astro';
+interface Props{locale:Locale;services:string[]}
+const {locale,services}=Astro.props;
+const posts=(await getPublishedPosts(locale)).filter(p=>p.data.services.some(s=>services.includes(s))).slice(0,2);
+---
+{posts.length>0&&<section class="ed-section related-insights"><p class="ed-kicker">Insights</p><h2>{locale==='id'?'Baca konteksnya.':'Understand the context.'}</h2><div class="related-insights__grid">{posts.map(p=><InsightCard post={p} showMeta={false} serifTitle/>)}</div></section>}
+<style>
+.related-insights{width:min(100%,72rem);margin-inline:auto}
+.related-insights__grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem 1.5rem;margin-top:1.75rem}
+.related-insights>h2{font-family:Georgia,'Times New Roman',serif;font-weight:400}
+@media(max-width:600px){.related-insights__grid{grid-template-columns:1fr;gap:1.5rem}}
+</style>
+<style is:global>
+.related-insights .insight-card h3,
+.related-insights .insight-card h3 a{font-family:Georgia,'Times New Roman',serif!important;font-weight:400!important;letter-spacing:-.035em}
+</style>

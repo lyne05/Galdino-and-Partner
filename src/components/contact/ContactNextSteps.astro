@@ -1,0 +1,45 @@
+---
+import type {Locale} from '../../data/site';
+interface Props{locale:Locale}
+const {locale}=Astro.props,id=locale==='id';
+const steps=id?[
+ ['Inquiry diterima','Kami meninjau kebutuhan Anda.'],
+ ['Kami menghubungi Anda','Atur jadwal via email atau WhatsApp.'],
+ ['Lengkapi konteks','Siapkan dokumen dan pertanyaan utama.'],
+ ['Konsultasi awal gratis','Bahas prioritas dan kebutuhan izin.'],
+ ['Perjelas ruang lingkup','Tinjau pekerjaan dan estimasi biaya.'],
+ ['Sepakati langkah berikutnya','Pendampingan dimulai setelah kesepakatan.']
+]:[
+ ['Enquiry received','We review your requirements.'],
+ ['We contact you','Arrange a discussion via email or WhatsApp.'],
+ ['Complete the context','Prepare your records and main questions.'],
+ ['Free initial consultation','Discuss permit priorities and requirements.'],
+ ['Clarify the scope','Review the work and estimated fees.'],
+ ['Agree the next step','Support begins once scope and fees are agreed.']
+];
+---
+<section class="contact-next-steps" aria-labelledby="contact-next-title"><h2 id="contact-next-title">{id?'Apa yang Selanjutnya Terjadi?':'What Happens Next?'}</h2><div class="contact-next-steps__scroll" role="region" tabindex="0" aria-labelledby="contact-next-title"><ol>{steps.map(([title,description],i)=><li><span aria-hidden="true">{String(i+1).padStart(2,'0')}</span><div><h3>{title}</h3><p>{description}</p></div></li>)}</ol></div></section>
+<script>
+ for (const scroller of document.querySelectorAll<HTMLElement>('.contact-next-steps__scroll')) {
+  const list = scroller.querySelector('ol')!;
+  const update = () => {
+   const items = list.querySelectorAll('li');
+   if (items.length >= 2) scroller.style.setProperty('--steps-visible-height', Math.ceil(items[1].getBoundingClientRect().bottom - items[0].getBoundingClientRect().top) + 'px');
+  };
+  update();
+  new ResizeObserver(update).observe(list);
+ }
+</script>
+<style>
+.contact-next-steps{margin-top:1.75rem;padding-top:1.25rem;border-top:1px solid var(--brand-line-strong)}
+.contact-next-steps h2{font-size:clamp(1.25rem,1.8vw,1.5rem);line-height:1.25;margin:0 0 1rem}
+.contact-next-steps__scroll{height:var(--steps-visible-height, 10rem);overflow-y:auto;scrollbar-width:thin;scrollbar-color:auto;scroll-behavior:smooth;scroll-padding-block:.5rem;padding-right:1rem}
+.contact-next-steps ol{list-style:none;padding:0;margin:0;display:grid}
+.contact-next-steps li{display:grid;grid-template-columns:2rem minmax(0,1fr);gap:1rem;align-items:start;padding:1rem 0;border-bottom:1px solid var(--brand-line)}
+.contact-next-steps li:first-child{padding-top:.25rem}
+.contact-next-steps li:last-child{border-bottom:0}
+.contact-next-steps li > span{color:var(--brand-red);font-size:.7rem;font-weight:750;padding-top:.2rem}
+.contact-next-steps h3{font-size:.85rem;font-weight:600;letter-spacing:-.015em;line-height:1.35;margin:0 0 .4rem}
+.contact-next-steps p{color:var(--brand-muted);font-size:.78rem;line-height:1.7;margin:0}
+@media(prefers-reduced-motion:reduce){.contact-next-steps__scroll{scroll-behavior:auto}}
+</style>

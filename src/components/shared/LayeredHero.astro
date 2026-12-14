@@ -1,0 +1,15 @@
+---
+import SceneHero from './SceneHero.astro';
+import {layeredHeroes,type LayeredHeroPage} from '../../data/layered-heroes';
+import type {Locale} from '../../data/site';
+interface Props{locale:Locale;page:LayeredHeroPage}
+const {locale,page}=Astro.props;const hero=layeredHeroes[page],text=hero.content[locale];
+const pageTitle=page==='services'?(locale==='id'?'Layanan':'Services'):page==='industries'?(locale==='id'?'Industri':'Industries'):page==='experiences'?'Our Experiences':page==='insights'?'Insight':page==='about'?(locale==='id'?'Tentang Kami':'About Us'):[text.titleStart,...text.titleLines].join(' ');
+const compactPage=['services','industries','experiences','insights','about'].includes(page);
+const servicesHref=page==='services'?`/${locale}/services/#practice-areas`:`/${locale}/services/`;
+const servicesLabel=locale==='id'?'Lihat layanan':'View services';
+const contactLabel=locale==='id'?'Konsultasi Gratis':'Free Consultation';
+const primaryHref=page==='about'?'#team':servicesHref;
+const primaryLabel=page==='about'?(locale==='id'?'Kenali tim kami':'Meet our team'):servicesLabel;
+---
+<SceneHero variant={page} titleLines={[pageTitle]} title={pageTitle} description={text.lead} descriptionLines={page==='industries'&&locale==='en'?['Tell us about your business, and we’ll help check which permits you need','and what to do next.']:page==='industries'&&locale==='id'?['Ceritakan kegiatan usaha Anda, lalu kami bantu cek izin yang perlu','disiapkan dan langkah berikutnya.']:page==='services'&&locale==='id'?['Kami bantu urus izin usaha, menyiapkan dokumen, dan menjelaskan','langkah yang perlu dijalani.']:page==='services'&&locale==='en'?['We help with business permits, prepare the paperwork, and explain','what needs to happen next.']:page==='insights'&&locale==='id'?['Baca panduan soal izin dan aturan usaha, lalu cari tahu langkah yang','bisa Anda ambil selanjutnya.']:page==='about'&&locale==='id'?['Kami membantu Anda memahami izin usaha dan menyiapkan langkah','yang perlu dijalani.']:undefined} image={hero.cutout} alt={text.alt} cutout compact={compactPage} photoTop={hero.photoTop} href={compactPage?primaryHref:(hero.destination==='contact'?'/'+locale+'/contact/':hero.destination)} action={compactPage?primaryLabel:text.cta} secondaryHref={compactPage?'/'+locale+'/contact/':undefined} secondaryAction={compactPage?contactLabel:undefined}/>

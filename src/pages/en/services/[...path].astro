@@ -1,0 +1,8 @@
+---
+import ServiceDetailPage from '../../../components/services/ServiceDetailPage.astro';import ServiceHubPage from '../../../components/services/ServiceHubPage.astro';
+import {SERVICES,advertisingRedirects,type Service} from '../../../data/services';import {SERVICE_CATEGORIES,type ServiceCategory} from '../../../data/service-catalog';
+export function getStaticPaths(){return [...SERVICE_CATEGORIES.filter(category=>category.id!=='reklame').map(category=>({params:{path:category.slug.en},props:{category}})),...SERVICES.map(service=>({params:{path:service.slug.en},props:{service}})),...advertisingRedirects("en").map(({from,to})=>({params:{path:from},props:{redirect:to}}))];}
+interface Props{service?:Service;category?:ServiceCategory;redirect?:string}const {service,category,redirect}=Astro.props;
+if(redirect)return Astro.redirect(redirect,301);
+---
+{service?<ServiceDetailPage locale="en" service={service}/>:category&&<ServiceHubPage locale="en" category={category}/>}

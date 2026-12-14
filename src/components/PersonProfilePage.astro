@@ -1,0 +1,325 @@
+---
+
+
+import { Image } from 'astro:assets';
+import hansImage from '../assets/team-hans-galdino.webp';
+import kelvinImage from '../assets/team-kelvin-anata-lian.webp';
+import mariaImage from '../assets/team-maria-indah-putri.webp';
+import michaelImage from '../assets/team-michael-alvaro.webp';
+import type { ProfileMember } from '../data/profile';
+import { SITE, type Locale } from '../data/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ArrowIcon from './icons/ArrowIcon.astro';
+
+
+
+interface Props { locale: Locale; member: ProfileMember; alternateUrl: string; }
+const { locale, member, alternateUrl } = Astro.props;
+const id = locale === 'id';
+const imageByKey = {
+  hans: hansImage,
+  kelvin: kelvinImage,
+  maria: mariaImage,
+  michael: michaelImage,
+};
+const title = `${member.name} | ${SITE.displayName}`;
+const description = `${member.role}. ${member.summary}`;
+const pageUrl = new URL(Astro.url.pathname, Astro.site).toString();
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL(`/${locale}/`, Astro.site).toString() },
+    { '@type': 'ListItem', position: 2, name: 'Profile', item: new URL(`/${locale}/profile/`, Astro.site).toString() },
+    { '@type': 'ListItem', position: 3, name: member.name, item: pageUrl },
+  ],
+};
+---
+
+<BaseLayout immersive={false} locale={locale} title={title} description={description} alternateUrl={alternateUrl}>
+  <script slot="head" is:inline type="application/ld+json" set:html={JSON.stringify({'@context':'https://schema.org','@type':'Person',name:member.name,jobTitle:member.role,url:pageUrl,worksFor:{'@type':'Organization',name:SITE.displayName}})}/>
+  <script slot="head" is:inline type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+
+  <div class="person-page editorial">
+
+    <section class="person-hero" aria-labelledby="person-title" data-hero-motion="ready">
+      <div class="container-shell person-hero__grid">
+        <div class="person-hero__copy">
+          <p class="person-label" data-hero-part="eyebrow">{id ? 'Profil profesional' : 'Professional profile'}</p>
+          <h1 id="person-title" data-hero-part="title">{member.name}</h1>
+          <ul class="person-hero__expertise" aria-label={id ? 'Bidang keahlian' : 'Areas of expertise'}>
+            {member.expertise.map((item) => <li>{item}</li>)}
+          </ul>
+          <p class="person-summary" data-hero-part="lead">{member.summary}</p>
+          <dl class="person-quickfacts" aria-label={id ? 'Informasi profesional' : 'Professional information'}>
+            <div><dt>{id ? 'Jabatan' : 'Position'}</dt><dd>{member.role}</dd></div>
+            <div><dt>{id ? 'Kredensial' : 'Credentials'}</dt><dd>{member.credentials}</dd></div>
+          </dl>
+          <div class="person-hero__contact" aria-label={id ? 'Kontak langsung' : 'Direct contact'}>
+            <p class="person-hero__contact-title">{id ? 'Kontak' : 'Contact'}</p>
+            <address>{member.domicile}</address>
+            <a href={`https://wa.me/${member.phone.replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer">
+              <span>{member.phone}</span><ArrowIcon />
+            </a>
+            <a href={`mailto:${member.email}`}>
+              <span>{member.email}</span><ArrowIcon />
+            </a>
+          </div>
+        </div>
+        <figure class="person-hero__visual" data-hero-part="visual">
+          <Image
+            src={imageByKey[member.imageKey]}
+            alt={member.imageAlt}
+            widths={[540, 820, 1100]}
+            sizes="(min-width: 840px) 38vw, 100vw"
+            loading="eager"
+            fetchpriority="high"
+            quality={82}
+          />
+        </figure>
+      </div>
+    </section>
+
+    <section class="person-overview" aria-labelledby="person-overview-title">
+      <div class="container-shell person-overview__grid">
+        <header class="person-overview__intro">
+          <p class="person-label">{id ? 'Tentang jasa' : 'About the service'}</p>
+          <h2 id="person-overview-title">{id ? 'Kami bantu menata langkah usaha.' : 'We help move your business forward.'}</h2>
+          <p class="person-overview__lead">{member.experience}</p>
+        </header>
+        <div class="person-overview__details">
+          <article>
+            <h3>{id ? 'Cara kerja' : 'Working approach'}</h3>
+            <p class="person-overview__approach">{member.approach}</p>
+          </article>
+          <div class="person-overview__lower">
+            <article>
+              <h3>{id ? 'Pengalaman terpilih' : 'Selected experience'}</h3>
+              <ul class="ed-list">{member.matters.map((matter) => <li>{matter}</li>)}</ul>
+            </article>
+            <article>
+              <h3>{id ? 'Bahasa' : 'Languages'}</h3>
+              <p class="person-overview__languages">{member.languages.map((language, index) => <>{index > 0 && <br />}{language}</>)}</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</BaseLayout>
+
+<style is:global>
+  .person-page { overflow: clip; background: var(--brand-paper); color: var(--brand-black); }
+  body:has(.person-page) .contact-dock__link { background: linear-gradient(120deg, #202020 0%, #444444 48%, #444444 100%); background-position: 0 50%; background-size: 180% 100%; box-shadow: 0 12px 34px rgb(38 3 8 / .24); opacity: 1; transition: background-position 260ms var(--brand-ease), box-shadow 200ms var(--brand-ease), transform 170ms var(--brand-ease); }
+  body:has(.person-page) .contact-dock__pulse { background: #fff; box-shadow: 0 0 0 4px rgb(255 255 255 / .16); }
+  .person-hero { background: var(--brand-paper); }
+  .person-hero__grid { min-height: clamp(40rem, 100svh, 50rem); display: grid; grid-template-columns: minmax(0, 1fr) minmax(25rem, .88fr); gap: clamp(2.5rem, 6vw, 6rem); align-items: center; padding-top: 3rem; padding-bottom: clamp(3rem, 6vw, 5rem); }
+  .person-back { width: fit-content; min-height: 2.75rem; display: inline-flex; align-items: center; gap: .5rem; color: var(--brand-muted); font-size: .7rem; font-weight: 780; text-decoration: none; }
+  .person-label { width: fit-content; margin: 1.2rem 0 0; border-bottom: 2px solid var(--brand-red); padding-bottom: .3rem; color: var(--brand-black); font-size: .68rem; font-weight: 820; letter-spacing: .05em; text-transform: uppercase; }
+  .person-hero h1 { max-width: 14ch; margin: 1.15rem 0 0; font-family: var(--font-display); font-size: clamp(2.8rem, 5vw, 5.2rem); font-weight: 570; letter-spacing: -.04em; line-height: .95; overflow-wrap: anywhere; text-wrap: balance; }
+  .person-role { margin: 1rem 0 0; color: var(--brand-red-deep); font-size: .88rem; font-weight: 820; }
+  .person-quickfacts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 1.25rem 0 0; border-block: 1px solid var(--brand-line-strong); }
+  .person-quickfacts > div { min-width: 0; padding: .8rem .7rem .8rem 0; }
+  .person-quickfacts > div + div { border-left: 1px solid var(--brand-line-strong); padding-left: .7rem; }
+  .person-quickfacts dt { color: var(--brand-muted); font-size: .57rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+  .person-quickfacts dd { margin: .42rem 0 0; color: var(--brand-black); font-size: .64rem; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
+  .person-hero ul { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.5rem 0 0; padding: 0; list-style: none; }
+  .person-hero li { border: 1px solid var(--brand-line-strong); background: #f1f0ed; padding: .45rem .65rem; font-size: .66rem; font-weight: 720; }
+  .person-contact { display: flex; flex-wrap: wrap; gap: .8rem 1.4rem; margin-top: 2rem; padding-top: 1.25rem; border-top: 1px solid var(--brand-line-strong); }
+  .person-contact a { min-height: 2.75rem; display: inline-flex; align-items: center; gap: .5rem; color: var(--brand-black); font-size: .72rem; font-weight: 800; text-underline-offset: .25rem; }
+  .person-hero__visual { position: relative; min-height: clamp(30rem, 62vh, 41rem); margin: 0; overflow: hidden; background: var(--brand-black); }
+  .person-hero__visual :where(img) { width: 100%; height: 100%; object-fit:cover; object-position: center; filter: grayscale(1) contrast(1.04) brightness(.95); }
+  .person-hero__visual::after { position: absolute; right: 0; bottom: 0; left: 0; height: .35rem; background: var(--brand-red); content: ''; }
+  .person-hero__visual figcaption { position: absolute; right: 1rem; bottom: 1rem; left: 1rem; background: rgb(11 11 12 / .68); padding: .4rem .5rem; color: rgb(255 255 255 / .84); font-size: .58rem; font-weight: 760; letter-spacing: .06em; }
+  .person-overview { background: var(--brand-surface-soft); padding-block: var(--brand-section-space); }
+  .person-overview__grid { display: grid; grid-template-columns: minmax(15rem, .7fr) minmax(26rem, 1.3fr); gap: clamp(3rem, 8vw, 8rem); }
+  .person-overview .person-label { margin-top: 0; }
+  .person-overview h2 { max-width: 12ch; margin: 1.1rem 0 0; font-family: var(--font-display); font-size: var(--brand-type-section); font-weight: 570; letter-spacing: -.035em; line-height: .98; }
+  .person-overview__body > p { max-width: 43rem; margin: 0; color: var(--brand-muted); font-size: .92rem; line-height: 1.7; }
+  .person-overview__body > .person-summary { color: #252528; font-size: clamp(1.08rem, 1.6vw, 1.3rem); line-height: 1.55; }
+  .person-overview__body > p + p { margin-top: 1rem; }
+  .person-overview dl { margin: 2.25rem 0 0; border-top: 1px solid var(--brand-line-strong); }
+  .person-overview dl > div { display: grid; grid-template-columns: minmax(7rem, .35fr) minmax(0, 1fr); gap: 1.25rem; padding-block: 1rem; border-bottom: 1px solid var(--brand-line-strong); }
+  .person-overview dt { color: var(--brand-muted); font-size: .65rem; font-weight: 760; }
+  .person-overview dd { margin: 0; color: var(--brand-black); font-size: .78rem; font-weight: 700; overflow-wrap: anywhere; }
+  @media (hover: hover) and (pointer: fine) {
+    body:has(.person-page) .contact-dock__link:hover { background-position: 100% 50%; box-shadow: 0 15px 42px rgb(38 3 8 / .32); opacity: 1; transform: translateY(-2px); }
+    .person-contact a:hover, .person-back:hover { color: var(--brand-red); }
+    .person-contact a :where(.arrow-icon) { transition: transform 170ms var(--brand-ease); }
+    .person-contact a:hover :where(.arrow-icon) { transform: translateX(3px); }
+  }
+  @media (max-width: 840px) {
+    .person-hero__grid { min-height: 0; grid-template-columns: 1fr; padding-top: 3rem; }
+    .person-hero__visual { min-height: 0; aspect-ratio: 16 / 11; }
+    .person-overview__grid { grid-template-columns: 1fr; gap: 2.5rem; }
+  }
+  @media (max-width: 560px) {
+    .person-hero__grid { padding-top: 3rem; }
+    .person-hero h1 { font-size: clamp(2.55rem, 11vw, 3.5rem); }
+    .person-hero__visual { aspect-ratio: 4 / 3; }
+    .person-quickfacts { grid-template-columns: 1fr; }
+    .person-quickfacts > div + div { border-top: 1px solid var(--brand-line-strong); border-left: 0; padding-left: 0; }
+    .person-overview dl > div { grid-template-columns: 1fr; gap: .35rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    body:has(.person-page) .contact-dock__link { transition-duration: .01ms; }
+    .person-contact a :where(.arrow-icon) { transition-duration: .01ms; }
+  }
+</style>
+<style is:global>.person-hero__grid{padding-top:clamp(2rem,4vw,3.5rem);min-height:0;padding-bottom:4rem;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr)}.person-hero h1{font-size:var(--brand-type-hero);letter-spacing:-.035em;line-height:.98}.person-hero__copy>.person-summary{font-size:1rem;line-height:1.65;color:var(--brand-muted);margin-top:1.5rem}.person-hero__visual{min-height:0;aspect-ratio:4/5;max-height:33rem;width:100%;border-left:2px solid var(--brand-red);border-bottom:2px solid var(--brand-red);background:var(--brand-surface-soft)}.person-hero__visual :where(img){width:100%;height:100%;object-fit:cover;filter:none}.person-page .ed-columns h2{font-size:var(--brand-type-card)}.person-page .ed-columns h3{font-size:1.05rem;margin-top:1.5rem}.person-page .ed-columns :is(p,li){font-size:1rem;line-height:1.65}.person-overview h2{font-size:var(--brand-type-section)}@media(max-width:840px){.person-hero__grid{grid-template-columns:1fr;padding-top:2rem}.person-hero__visual{max-width:25rem;justify-self:center}.person-overview__grid{grid-template-columns:1fr}}</style>
+
+<style is:global>
+  body:has(.person-page) .person-page,
+  body:has(.person-page) .person-hero,
+  body:has(.person-page) .person-overview { background:#fff !important;color:var(--brand-black); }
+  body:has(.person-page) .person-hero { padding-top:var(--site-header-height)!important; }
+  body:has(.person-page) .person-hero { padding-top:0; }
+  body:has(.person-page) .person-hero__grid { min-height:0;grid-template-columns:minmax(0,1.25fr) minmax(18rem,.75fr);gap:clamp(2rem,5vw,4rem);align-items:start;padding-block:clamp(3rem,5vw,4.5rem) clamp(1.5rem,3vw,2.5rem); }
+  body:has(.person-page) .person-hero__copy { color:var(--brand-black); }
+  body:has(.person-page) .person-back { color:#292929;font-size:.8rem;font-weight:600; }
+  body:has(.person-page) .person-label { margin-top:.85rem;border:0;padding:0;color:#292929;font-size:.74rem;font-weight:600;letter-spacing:.1em;line-height:1.4; }
+  body:has(.person-page) .person-hero h1 { max-width:none;margin-top:1.1rem;color:var(--brand-black);font-family:var(--font-display);font-size:clamp(2rem,3.5vw,3.5rem);font-weight:400;letter-spacing:-.035em;line-height:1.08;white-space:nowrap; }
+  body:has(.person-page) .person-hero__expertise { flex-wrap:nowrap;gap:.5rem;margin:1.15rem 0 0;overflow-x:auto;scrollbar-width:none; }
+  body:has(.person-page) .person-hero__expertise::-webkit-scrollbar { display:none; }
+  body:has(.person-page) .person-hero__expertise li { width:auto;height:auto;min-height:2rem;flex:0 0 auto;display:inline-flex;align-items:center;border:1px solid #d7d7d4;border-radius:999px;padding:.4rem .8rem;background:#fff;color:#292929;font-size:.72rem;font-weight:500;line-height:1.2;white-space:nowrap; }
+  body:has(.person-page) .person-role { color:var(--brand-muted);font-size:.88rem;font-weight:500; }
+  body:has(.person-page) .person-quickfacts dt { font-size:.65rem;font-weight:500;letter-spacing:.08em; }
+  body:has(.person-page) .person-quickfacts dd { color:var(--brand-black);font-size:.78rem;font-weight:400; }
+  body:has(.person-page) .person-hero li { border-color:var(--brand-line);border-radius:var(--brand-cta-radius);background:#fff;color:var(--brand-muted);font-size:.76rem;font-weight:400; }
+  body:has(.person-page) .person-contact { margin-top:1.6rem; }
+  body:has(.person-page) .person-hero .person-contact a:first-child { border:1px solid var(--brand-black);border-radius:var(--brand-cta-radius);background:var(--brand-black);color:#fff;font-size:.78rem;font-weight:600; }
+  body:has(.person-page) .person-hero .person-contact a:last-child { border:0;background:transparent;color:var(--brand-black);font-size:.78rem;font-weight:500; }
+  body:has(.person-page) .person-hero__visual { width:100%!important;max-width:18rem!important;max-height:23rem;aspect-ratio:4/5;justify-self:end;border:0;border-radius:1rem;background:#f3f2ef; }
+  body:has(.person-page) .person-hero__visual::after { content:none; }
+  body:has(.person-page) .person-hero__visual figcaption { display:none; }
+  body:has(.person-page) .person-overview { padding-block:3.5rem; }
+  body:has(.person-page) .person-overview__grid { grid-template-columns:minmax(14rem,.65fr) minmax(0,1.35fr);gap:clamp(2.5rem,6vw,6rem); }
+  body:has(.person-page) .person-overview .person-label { margin-top:0; }
+  body:has(.person-page) .person-overview h2 { max-width:18ch;margin-top:1.1rem;font-family:var(--font-display);font-size:var(--brand-type-section);font-weight:400;letter-spacing:-.035em;line-height:1.1; }
+  body:has(.person-page) .person-overview__body > p { color:#45454a;font-size:.95rem;line-height:1.75; }
+  body:has(.person-page) .person-overview__body > .person-summary { color:var(--brand-black);font-size:clamp(1rem,1.3vw,1.15rem);line-height:1.65; }
+  body:has(.person-page) .person-overview__body > p { color:#45454a; }
+  body:has(.person-page) .person-quickfacts { grid-template-columns:minmax(0,.8fr) minmax(0,1fr) minmax(0,1.3fr);margin-top:1.5rem; }
+  body:has(.person-page) .person-quickfacts dt { color:#555;font-size:.68rem;font-weight:600; }
+  body:has(.person-page) .person-quickfacts dd { color:#242424;font-size:.78rem;font-weight:500;line-height:1.5; }
+  body:has(.person-page) .person-overview__details { display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(1.5rem,3vw,3rem);margin-top:2rem; }
+  body:has(.person-page) .person-overview__details article { border-top:1px solid var(--brand-line);padding-top:1rem; }
+  body:has(.person-page) .person-overview__details h3 { margin:0 0 .8rem;color:var(--brand-black);font:400 var(--brand-type-card)/1.2 var(--font-display); }
+  body:has(.person-page) .person-overview__details p,
+  body:has(.person-page) .person-overview__details li { color:#45454a;font-size:.9rem;line-height:1.7; }
+  body:has(.person-page) .person-overview__details .ed-list { margin:.5rem 0 0; }
+  body:has(.person-page) .person-overview__supporting { display:grid;align-content:start;gap:1.5rem; }
+  body:has(.person-page) .person-page .ed-columns h2 { font-family:var(--font-display);font-size:var(--brand-type-card);font-weight:400;line-height:1.2; }
+  body:has(.person-page) .person-page .ed-columns :is(p,li) { font-size:.95rem;line-height:1.75; }
+  @media(max-width:840px) {
+    body:has(.person-page) .person-hero { padding-top:0; }
+    body:has(.person-page) .person-hero__grid { grid-template-columns:1fr;gap:2rem;padding-block:2.5rem 2.5rem; }
+    body:has(.person-page) .person-hero__visual { max-width:18rem!important;width:100%;justify-self:center; }
+    body:has(.person-page) .person-overview__grid { grid-template-columns:1fr;gap:2rem; }
+    body:has(.person-page) .person-overview__details { grid-template-columns:1fr 1fr; }
+  }
+  @media(max-width:560px) {
+    body:has(.person-page) .person-hero__grid { gap:1.5rem;padding-block:2rem 2rem; }
+    body:has(.person-page) .person-hero h1 { font-size:clamp(1.55rem,7vw,2.4rem); }
+    body:has(.person-page) .person-hero__visual { max-width:16rem!important;aspect-ratio:4/3; }
+    body:has(.person-page) .person-quickfacts { grid-template-columns:1fr; }
+    body:has(.person-page) .person-quickfacts > div + div { border-top:1px solid var(--brand-line-strong);border-left:0;padding-left:0; }
+    body:has(.person-page) .person-overview__details { grid-template-columns:1fr; }
+    body:has(.person-page) .person-overview__supporting { gap:1.25rem; }
+  }
+  body:has(.person-page) .person-hero__grid { min-height:calc(100svh - var(--site-header-height) - 4rem)!important;align-items:center!important;padding-block:2rem!important; }
+  body:has(.person-page) .person-hero :is(.person-back,.person-label,.person-role,.person-summary,.person-quickfacts dt,.person-quickfacts dd) { opacity:1!important; }
+  body:has(.person-page) .person-hero .person-back,
+  body:has(.person-page) .person-hero .person-label,
+  body:has(.person-page) .person-hero .person-role,
+  body:has(.person-page) .person-hero .person-summary,
+  body:has(.person-page) .person-hero .person-quickfacts dt,
+  body:has(.person-page) .person-hero .person-quickfacts dd { color:#262626!important; }
+  @media(max-width:840px) { body:has(.person-page) .person-hero__grid { min-height:0!important;align-items:start!important;padding-block:2.5rem!important; } }
+  @media(max-width:560px) { body:has(.person-page) .person-hero__grid { padding-block:2rem!important; } }
+  body:has(.person-page) .person-label { margin-top:0; }
+  body:has(.person-page) .person-back .arrow-icon { transition:transform 180ms var(--brand-ease); }
+  body:has(.person-page) .person-back:hover .arrow-icon,
+  body:has(.person-page) .person-back:focus-visible .arrow-icon { transform:translateX(-4px); }
+  body:has(.person-page) .person-quickfacts { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  body:has(.person-page) .person-quickfacts > div + div { border-left:1px solid var(--brand-line-strong);border-top:0;padding-left:1rem; }
+  body:has(.person-page) .person-hero__visual { max-width:23rem!important;transform:translateX(-1rem); }
+  body:has(.person-page) .person-hero h1 { margin-top:.8rem; }
+  body:has(.person-page) .person-hero__expertise { margin-top:.9rem; }
+  body:has(.person-page) .person-hero__copy>.person-summary { margin-top:1rem; }
+  body:has(.person-page) .person-quickfacts { margin-top:1rem; }
+  body:has(.person-page) .person-hero__contact { display:grid;justify-items:start;gap:.05rem;margin-top:.75rem; }
+  body:has(.person-page) .person-hero__contact-title { margin:0 0 .2rem;color:#333;font-size:.7rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase; }
+  body:has(.person-page) .person-hero__contact address { margin:.1rem 0 0;color:#45454a;font-size:.76rem;font-style:normal;line-height:1.45; }
+  body:has(.person-page) .person-hero__contact a { min-height:2.4rem;display:inline-flex;align-items:center;gap:.7rem;color:#262626;font-size:.86rem;font-weight:500;text-decoration:none; }
+  body:has(.person-page) .person-hero__contact a .arrow-icon { width:1rem;height:1rem;flex:0 0 auto;transition:transform 180ms var(--brand-ease); }
+  body:has(.person-page) .person-hero__contact a:is(:hover,:focus-visible) .arrow-icon { transform:translateX(4px); }
+  @media(max-width:840px) { body:has(.person-page) .person-hero__visual { max-width:21rem!important;transform:none; } }
+  @media(max-width:560px) {
+    body:has(.person-page) .person-quickfacts { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    body:has(.person-page) .person-quickfacts > div + div { border-left:1px solid var(--brand-line-strong);border-top:0;padding-left:.75rem; }
+    body:has(.person-page) .person-hero__visual { max-width:18rem!important; }
+  }
+  body:has(.person-page) .person-hero__grid { width:min(calc(100% - 2 * var(--page-gutter)),var(--page-content-width));margin-inline:auto;padding-top:2.75rem!important;transform:translateX(.4rem); }
+  body:has(.person-page) .person-hero__contact { gap:.35rem; }
+  body:has(.person-page) .person-hero__contact address { margin:0; }
+  body:has(.person-page) .person-overview__grid { display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:start;gap:clamp(2.5rem,6vw,6rem); }
+  body:has(.person-page) .person-overview__intro { width:100%;margin:0;text-align:left; }
+  body:has(.person-page) .person-overview__intro .person-label { margin:0; }
+  body:has(.person-page) .person-overview__intro h2 { max-width:24ch;margin:.9rem 0 0;text-align:left; }
+  body:has(.person-page) .person-overview__lead { max-width:58ch;margin:1.25rem 0 0;color:#45454a;font-size:.95rem;line-height:1.75;text-align:left; }
+  body:has(.person-page) .person-overview__details { display:grid;grid-template-columns:minmax(0,1fr);gap:1.75rem;margin:0; }
+  body:has(.person-page) .person-overview__details > article,
+  body:has(.person-page) .person-overview__lower > article { min-width:0;border-top:1px solid var(--brand-line);padding-top:1rem; }
+  body:has(.person-page) .person-overview__lower { display:grid;grid-template-columns:minmax(0,1fr) minmax(8rem,.48fr);align-items:start;gap:clamp(1rem,2.5vw,2.5rem); }
+  body:has(.person-page) .person-overview__lower > article:last-child { max-width:13rem;justify-self:end; }
+  body:has(.person-page) .person-overview__details h3 { margin:0 0 .75rem;color:var(--brand-black);font:400 var(--brand-type-card)/1.2 var(--font-display); }
+  body:has(.person-page) .person-overview__details p,
+  body:has(.person-page) .person-overview__details li { color:#45454a;font-size:.9rem;line-height:1.7; }
+  body:has(.person-page) .person-overview__details .ed-list { margin:.5rem 0 0; }
+  @media(max-width:840px) {
+    body:has(.person-page) .person-hero__grid { padding-top:2.9rem!important;transform:translateX(.25rem); }
+    body:has(.person-page) .person-overview__grid { grid-template-columns:1fr;gap:2rem; }
+  }
+  @media(max-width:560px) {
+    body:has(.person-page) .person-hero__grid { padding-top:2.35rem!important;transform:translateX(.15rem); }
+    body:has(.person-page) .person-overview__grid { gap:1.75rem; }
+    body:has(.person-page) .person-overview__lower { grid-template-columns:minmax(0,1fr) minmax(7rem,.6fr);gap:1rem; }
+  }
+  body:has(.person-page) .person-hero__visual { aspect-ratio:4/5!important; }
+  body:has(.person-page) .person-overview { padding-block:clamp(4.75rem,6vw,6rem); }
+  body:has(.person-page) .person-overview__intro { width:100%;margin:0;text-align:left; }
+  body:has(.person-page) .person-overview__intro .person-label { margin:0; }
+  body:has(.person-page) .person-overview__intro h2 { max-width:24ch;margin:.9rem 0 0;color:var(--brand-black);font:400 var(--brand-type-section)/1.1 var(--font-display);letter-spacing:-.035em;text-align:left; }
+  body:has(.person-page) .person-overview__lead { max-width:58ch;margin:1.25rem 0 0;color:#45454a;font-size:.95rem;line-height:1.75;text-align:left; }
+  body:has(.person-page) .person-overview__details { display:grid;grid-template-columns:minmax(0,1fr);gap:1.5rem;margin:0; }
+  body:has(.person-page) .person-overview__details article { min-width:0;border-top:1px solid var(--brand-line);padding-top:1.25rem; }
+  body:has(.person-page) .person-overview__details h3 { margin:0 0 .85rem;color:var(--brand-black);font:400 var(--brand-type-card)/1.2 var(--font-display); }
+  body:has(.person-page) .person-overview__details p,
+  body:has(.person-page) .person-overview__details li { color:#45454a;font-size:.9rem;line-height:1.7; }
+  body:has(.person-page) .person-overview__details .ed-list { margin:.5rem 0 0; }
+  body:has(.person-page) .person-hero__contact { margin-top:.75rem; }
+  body:has(.person-page) .person-hero__contact address { margin:0; }
+  body:has(.person-page) .person-overview__lower { display:grid;grid-template-columns:minmax(0,1fr) minmax(8rem,.48fr);align-items:start;gap:clamp(1rem,2.5vw,2.5rem); }
+  body:has(.person-page) .person-overview__lower > article { min-width:0;border-top:1px solid var(--brand-line);padding-top:1rem; }
+  body:has(.person-page) .person-overview__lower > article:last-child { max-width:13rem; }
+  @media(max-width:840px) {
+    body:has(.person-page) .person-overview__details { grid-template-columns:minmax(0,1fr);gap:1.5rem; }
+    body:has(.person-page) .person-overview__intro { margin-bottom:0; }
+  }
+  @media(max-width:560px) {
+    body:has(.person-page) .person-hero__visual { aspect-ratio:4/5!important; }
+    body:has(.person-page) .person-overview { padding-block:4rem; }
+    body:has(.person-page) .person-overview__intro { margin-bottom:0; }
+    body:has(.person-page) .person-overview__lower { grid-template-columns:minmax(0,1fr) minmax(7rem,.6fr);gap:1rem; }
+  }
+  body:has(.person-page) .person-overview__lead { max-width:46ch;font-size:.88rem;letter-spacing:normal;word-spacing:-.02em;text-align:justify;text-align-last:left;text-justify:inter-word; }
+  body:has(.person-page) .person-overview__details { transform:translateX(-.25rem); }
+  body:has(.person-page) .person-overview__approach { width:calc(100% - .95rem);max-width:none;text-align:justify;text-align-last:left;text-justify:inter-word; }
+  body:has(.person-page) .person-overview__languages { line-height:1.6; }
+  body:has(.person-page) .person-hero__contact { gap:.1rem; }
+  body:has(.person-page) .person-hero__contact address,
+  body:has(.person-page) .person-hero__contact a { min-height:1.8rem;display:flex;align-items:center; }
+  body:has(.person-page) .person-hero__contact address { margin-bottom:.15rem; }
+</style>

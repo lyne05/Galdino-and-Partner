@@ -1,0 +1,8 @@
+---
+import SceneHero from './SceneHero.astro';
+import type {ImageMetadata} from 'astro';
+import {COPY,type Locale} from '../../data/site';
+interface Props{locale:Locale;title:string;description?:string;image:ImageMetadata;mobileImage?:ImageMetadata;alt?:string;kicker?:string;consultation?:boolean;breadcrumbs?:{name:string;href?:string}[]}
+const {locale,title,description,image,alt='',consultation=false}=Astro.props;
+---
+<SceneHero title={title} description={description} image={image} alt={alt} href={consultation?'/'+locale+'/contact/':undefined} action={COPY[locale].consult}/>

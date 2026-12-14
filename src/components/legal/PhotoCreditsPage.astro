@@ -1,0 +1,18 @@
+---
+import {closingBuildings} from '../../data/closing-buildings';
+import SceneHero from '../shared/SceneHero.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import type {Locale} from '../../data/site';
+interface Props{locale:Locale}
+const {locale}=Astro.props;
+const id=locale==='id';
+const photos=closingBuildings.map(photo=>({...photo,placement:photo.placement[id?0:1],license:'CC BY'+(photo.by?'':'-SA')+' '+photo.version,licenseUrl:'https://creativecommons.org/licenses/'+(photo.by?'by':'by-sa')+'/'+photo.version+'/'}));
+---
+<BaseLayout locale={locale} title={id?'Kredit Foto | Galdino & Partner':'Photo Credits | Galdino & Partner'} description={id?'Sumber dan lisensi foto arsitektur yang digunakan pada situs.':'Sources and licenses for architectural photographs used on this website.'}>
+ <SceneHero title={id?'Kredit foto':'Photo credits'} description={id?'Sumber dan lisensi foto arsitektur di situs ini.':'Sources and licenses for the architectural photography on this website.'} image={closingBuildings[7].image}/>
+ <section class="container-shell photo-credits">
+  <p>{id?'Foto arsitektur digunakan sebagai ilustrasi suasana kota, bukan sebagai penanda lokasi kantor atau hubungan dengan pengelola gedung.':'Architectural photographs illustrate the city atmosphere; they do not identify our office location or imply a relationship with the buildings.'}</p>
+  {photos.map(photo=><article><h2>{photo.name}</h2><p>{photo.placement}</p><p>{id?'Foto oleh':'Photo by'} {photo.author}. <a href={photo.source} target="_blank" rel="noopener noreferrer">{id?'Foto asli':'Original photograph'}</a> · <a href={photo.licenseUrl} target="_blank" rel="noopener noreferrer">{photo.license}</a>.</p><p>{id?'Ditampilkan dengan crop responsif, gradasi, dan warna monokrom. Penyajian foto yang diadaptasi tetap di bawah lisensi yang tercantum di atas.':'Displayed with responsive cropping, gradients, and monochrome styling. The adapted photograph presentation remains under the license linked above.'}</p></article>)}
+ </section>
+</BaseLayout>
+<style>.photo-credits{max-width:60rem;padding-block:clamp(3rem,6vw,6rem)}.photo-credits h1{font-size:clamp(2.5rem,5vw,4rem);line-height:1.1;margin:0 0 1.5rem}.photo-credits p{max-width:70ch;line-height:1.8;color:var(--brand-muted)}.photo-credits article{margin-top:2.5rem;padding-top:1.5rem;border-top:1px solid var(--brand-line)}.photo-credits h2{font-size:1.5rem}.photo-credits a{color:inherit;text-underline-offset:.2em}</style>

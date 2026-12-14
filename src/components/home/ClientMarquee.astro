@@ -1,0 +1,55 @@
+---
+import {HOME_CLIENTS} from '../../data/home';
+import type {Locale} from '../../data/site';
+interface Props {locale:Locale}
+const {locale}=Astro.props;
+const id=locale==='id';
+---
+<section class="client-marquee" data-client-marquee aria-label={id?'Brand dalam portofolio':'Brands in the portfolio'}>
+ <div class="client-marquee__window">
+  <div class="client-marquee__track">
+   {[false,true].map(duplicate=><ul class="client-marquee__group" aria-hidden={duplicate?'true':undefined}>
+    {HOME_CLIENTS[locale].map(client=><li class="client-marquee__item">
+     <span class:list={['client-marquee__mark',client.logo ? 'client-marquee__mark--image' : 'client-marquee__mark--'+client.variant]} aria-hidden="true">{client.logo ? <img src={client.logo} width="40" height="40" alt="" loading="lazy" decoding="async" /> : client.mark}</span>
+     <span class="client-marquee__name">{client.name.replace(/^PT /,'')}</span>
+    </li>)}
+   </ul>)}
+  </div>
+ </div>
+</section>
+<script>
+ for(const strip of document.querySelectorAll<HTMLElement>('[data-client-marquee]')){
+  const media=matchMedia('(prefers-reduced-motion: reduce)');
+  const sync=()=>strip.toggleAttribute('data-enhanced',!media.matches);
+  sync();media.addEventListener('change',sync);
+  if('IntersectionObserver' in window){new IntersectionObserver(entries=>strip.toggleAttribute('data-in-view',entries[0].isIntersecting)).observe(strip);}
+  else strip.setAttribute('data-in-view','');
+ }
+</script>
+<style>
+.client-marquee{position:relative;padding:1.4rem 1.25rem;border-bottom:0;background:#f7f7f5;color:#171717}
+.client-marquee__window{overflow:clip}
+.client-marquee__track{background:transparent}
+.client-marquee__group{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1.5rem;margin:0;padding:0;list-style:none}
+.client-marquee__group[aria-hidden=true]{display:none}
+.client-marquee__item{display:flex;align-items:center;gap:.65rem;min-height:2.4rem}
+.client-marquee__mark{display:grid;place-items:center;flex:0 0 2.5rem;min-height:2.25rem;font-family:var(--font-display);font-size:1.1rem;font-weight:800;line-height:1;letter-spacing:-.04em}
+.client-marquee__mark--image{width:2.5rem;height:2.5rem;min-height:0}
+.client-marquee__mark--image img{display:block;width:2.5rem;height:2.5rem;min-width:0;min-height:0;max-height:2.5rem;object-fit:contain;filter:brightness(0)}
+.client-marquee__mark--block,.client-marquee__mark--outline{border:1px solid currentColor}
+.client-marquee__mark--round{border:1px solid currentColor;border-radius:50%}
+.client-marquee__mark--split{font-style:italic}
+.client-marquee__mark--serif{font-family:Georgia,serif}
+.client-marquee__mark--wide{border-bottom:1px solid currentColor}
+.client-marquee__name{font-size:.77rem;font-weight:700;line-height:1.2;letter-spacing:-.015em}
+.client-marquee[data-enhanced] .client-marquee__track{display:flex;width:max-content;animation:client-logo-slide 36s linear infinite;animation-play-state:paused}
+.client-marquee[data-enhanced] .client-marquee__group{display:flex;gap:3rem;padding-inline:1.5rem}
+.client-marquee[data-enhanced] .client-marquee__item{flex:0 0 12.5rem}
+.client-marquee[data-enhanced][data-in-view]:not([data-paused]) .client-marquee__track{animation-play-state:running}
+.client-marquee[data-enhanced][data-in-view]:focus-within .client-marquee__track{animation-play-state:paused}
+@keyframes client-logo-slide{to{transform:translateX(-50%)}}
+@media(hover:hover) and (pointer:fine){.client-marquee[data-enhanced][data-in-view]:hover .client-marquee__track{animation-play-state:paused}}
+@media(max-width:1024px){.client-marquee__group{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){.client-marquee__group{grid-template-columns:repeat(2,minmax(0,1fr))}.client-marquee__name{font-size:.72rem}.client-marquee{padding-left:.75rem}}
+@media(prefers-reduced-motion:reduce){.client-marquee__track{animation:none!important}}
+</style>

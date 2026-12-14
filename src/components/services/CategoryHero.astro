@@ -1,0 +1,21 @@
+---
+import SceneHero from '../shared/SceneHero.astro';
+import {COPY,type Locale} from '../../data/site';
+import type {ServiceCategory} from '../../data/service-catalog';
+import {categoryHeroAssets} from '../../data/category-hero-assets';
+import type {Service} from '../../data/services';
+import {SERVICE_HERO_LEADS} from '../../data/service-hero-copy';
+interface Props{locale:Locale;category:ServiceCategory;service?:Service}
+const {locale,category,service}=Astro.props;
+const text=category.content[locale],assets=categoryHeroAssets[category.id];
+const title=service?.content[locale].title ?? text.title;
+const heroLeads:Record<string,Record<Locale,string>>={
+ reklame:{id:'Izin, pajak, dan masa berlaku reklame dalam satu alur.',en:'Advertising permits, tax and renewals in one clear process.'},
+ 'tata-ruang':{id:'Kesesuaian lokasi dan rencana tapak untuk usaha Anda.',en:'Location suitability and site planning for your business.'},
+ 'bangunan-konstruksi':{id:'Pendampingan izin bangunan, instalasi, dan konstruksi.',en:'Permit support for buildings, installations and construction.'},
+ lingkungan:{id:'Dokumen dan persetujuan untuk kepatuhan lingkungan.',en:'Documents and approvals for environmental compliance.'},
+ 'lalu-lintas-akses':{id:'Kajian lalu lintas dan akses jalan sesuai kebutuhan usaha.',en:'Traffic studies and road access for your business needs.'},
+ iso:{id:'Persiapan sistem manajemen, audit, dan sertifikasi ISO.',en:'Management systems, audit readiness and ISO certification support.'}
+};
+---
+<SceneHero title={title} description={service ? SERVICE_HERO_LEADS[service.id]?.[locale] ?? service.content[locale].description : heroLeads[category.id][locale]} image={assets.people} cutout href={service?'/'+locale+'/contact/?service='+service.id:'/'+locale+'/contact/?category='+category.id} action={COPY[locale].consult}/>

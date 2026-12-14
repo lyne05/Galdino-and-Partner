@@ -1,0 +1,4 @@
+import fs from 'node:fs';
+const photos=[{id:31715332,name:'warehouse-exterior',source:'https://www.pexels.com/photo/industrial-building-with-blue-stripe-and-clear-sky-31715332/'},{id:33071766,name:'hotel-exterior',source:'https://www.pexels.com/photo/modern-hotel-exterior-in-barcelona-spain-33071766/'}];
+await Promise.all(photos.map(async p=>{const url=`https://images.pexels.com/photos/${p.id}/pexels-photo-${p.id}.jpeg?auto=compress&cs=tinysrgb&w=1600`;const r=await fetch(url);if(!r.ok)throw Error(p.id+' '+r.status);fs.writeFileSync(`src/assets/industry-preparation-${p.name}.jpg`,Buffer.from(await r.arrayBuffer()));}));fs.writeFileSync('reports/industry-preparation-photo-sources.json',JSON.stringify(photos.map(p=>({...p,license:'Pexels License',licenseUrl:'https://www.pexels.com/license/'})),null,2));console.log('Downloaded warehouse and hotel exterior photographs.');
+

@@ -1,0 +1,73 @@
+---
+import { COPY, NAV, SITE, type Locale } from '../data/site';
+interface Props { locale: Locale; }
+const { locale } = Astro.props;
+const year = new Date().getFullYear();
+---
+<footer class="footer-redesign">
+  <div class="container-shell footer-main">
+    <div>
+      <a class="footer-brand" href={`/${locale}/`}>
+        <span class="footer-logo-frame" aria-hidden="true">
+          <img class="footer-logo" src="/assets/gp-logo-small.webp" width="240" height="165" alt="" loading="lazy" />
+        </span>
+        <span class="font-display text-2xl font-semibold tracking-[-.03em]">{SITE.displayName}</span>
+      </a>
+      <p class="footer-summary mt-5 max-w-md text-sm">{COPY[locale].footerSummary}</p>
+      <p class="footer-placeholder mt-7 max-w-full overflow-wrap-anywhere text-xs">{SITE.legalName}</p>
+    </div>
+    <div>
+      <h2 class="footer-heading">{locale === 'id' ? 'Navigasi' : 'Navigation'}</h2>
+      <ul class="footer-links mt-5 grid gap-1 text-sm">
+        {NAV[locale].map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+      </ul>
+    </div>
+    <div>
+      <h2 class="footer-heading">{locale === 'id' ? 'Hubungi' : 'Contact'}</h2>
+      <address class="footer-contact mt-5 grid gap-2.5 text-sm not-italic">
+        <a class="break-words" href={SITE.whatsappHref} target="_blank" rel="noopener noreferrer">WhatsApp {SITE.whatsappDisplay}</a>
+        <a class="break-all" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+        <span class="break-words">{SITE.address}</span>
+      </address>
+    </div>
+  </div>
+  <div class="footer-legal">
+    <div class="container-shell footer-bottom">
+      <div class="footer-links flex flex-wrap gap-4"><a href={`/${locale}/privacy/`}>{locale==='id'?'Privasi':'Privacy'}</a><a href={`/${locale}/terms/`}>{locale==='id'?'Syarat & Ketentuan':'Terms'}</a><button type="button" data-cookie-preferences>{locale==='id'?'Preferensi cookie':'Cookie preferences'}</button></div>
+      <p class="footer-copyright">&copy; {year} {SITE.displayName}. {locale === 'id' ? 'Hak cipta dilindungi.' : 'All rights reserved.'}</p>
+      <p class="footer-disclaimer">{COPY[locale].legal}</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer-main, .footer-bottom { max-width: 68rem; }
+  .footer-main { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(0,.55fr) minmax(0,1fr); gap:clamp(1.5rem,3vw,2.5rem); padding-block:3rem; }
+  .footer-main > div { min-width:0; }
+  .footer-bottom { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:.25rem 2rem; padding-block:1rem 1.25rem; font-size:.75rem; line-height:1.7; }
+  .footer-copyright { justify-self:end; text-align:right; text-wrap:balance; }
+  @media(max-width:850px) { .footer-copyright { justify-self:start; text-align:left; } }
+  .footer-disclaimer { grid-column:1; max-width:80ch; }
+  @media(min-width:851px) { .footer-copyright { grid-column:2; grid-row:1 / span 2; align-self:center; } }
+  .footer-bottom .footer-links { align-items:center; gap: .5rem 1.5rem; }
+  .footer-bottom button { cursor:pointer; }
+  .footer-bottom .footer-links a, .footer-bottom .footer-links button { min-height:2rem; }
+  .footer-contact { line-height:1.7; }
+  @media(max-width:850px) { .footer-main { grid-template-columns:1fr 1fr; } .footer-main > div:first-child { grid-column:1 / -1; } .footer-bottom { grid-template-columns:1fr; } }
+  @media(max-width:540px) { .footer-main { grid-template-columns:1fr; padding-block:3rem; gap:1.5rem; } .footer-brand { flex-wrap:wrap; } .footer-links { gap:.25rem; } }
+  .footer-redesign { background: #0b0b0c; color: #fff; }
+  .footer-brand { display: inline-flex; align-items: center; gap: .8rem; color: #fff; text-decoration: none; }
+  .footer-logo-frame { width: 4.6rem; height: 3.35rem; display: grid; flex: 0 0 auto; place-items: center; }
+  .footer-logo { width: 100%; height: auto; object-fit: contain; filter: drop-shadow(0 1px 1px rgb(255 255 255 / .38)) drop-shadow(0 4px 9px rgb(0 0 0 / .24)); }
+  .footer-summary { color: rgb(255 255 255 / .78); line-height: 1.65; }
+  .footer-placeholder { color: rgb(255 255 255 / .62); }
+  .footer-heading { margin: 0; color: #d9b878; font-size: .7rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+  .footer-links { margin-bottom: 0; padding: 0; color: rgb(255 255 255 / .78); list-style: none; }
+  .footer-links a, .footer-contact a { min-height: 2.75rem; display: inline-flex; align-items: center; color: inherit; text-underline-offset: .25rem; transition: color 170ms var(--brand-ease); }
+  .footer-contact { color: rgb(255 255 255 / .78); }
+  .footer-legal { border-top: 1px solid rgb(255 255 255 / .16); color: rgb(255 255 255 / .64); }
+  .footer-legal p { margin: 0; }
+  @media (hover: hover) and (pointer: fine) {
+    .footer-links a:hover, .footer-contact a:hover { color: #fff; }
+  }
+</style>

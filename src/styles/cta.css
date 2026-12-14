@@ -1,0 +1,79 @@
+/* Shared CTA response, matching the navbar consultation button. */
+:root body :is(.ed-button,.home-button,.profile-button,.nav-cta,.final-cta__button,.button-primary,.button-secondary,.button-light,.contact-dock__link,.person-contact a:first-child,.cookie-actions button) {
+ transition:background-color 320ms cubic-bezier(.2,.7,.2,1),border-color 320ms cubic-bezier(.2,.7,.2,1),color 320ms cubic-bezier(.2,.7,.2,1),transform 320ms cubic-bezier(.2,.7,.2,1);
+}
+:root body .site-header a.nav-cta::before,
+:root body .site-header a.nav-cta::after,
+:root body .site-header a.nav-cta:hover::before,
+:root body .site-header a.nav-cta:hover::after,
+:root body .site-header a.nav-cta:focus-visible::before,
+:root body .site-header a.nav-cta:focus-visible::after { content:none!important;display:none!important;position:static!important;inset:auto!important;width:0!important;height:0!important;border:0!important;background:none!important;box-shadow:none!important;transform:none!important; }
+:root body .site-header a.nav-cta:hover { box-shadow:none!important;outline:0!important;text-decoration:none!important;background-image:none!important; }
+:root body .site-header:not([data-hero-brand=true]) a.nav-cta,
+:root body .site-header[data-scrolled=true] a.nav-cta,
+:root body .site-header:has(.services-nav[open]) a.nav-cta { background:#171717;color:#fff;border-color:#171717; }
+:root body .site-header a.nav-cta,
+:root body .site-header a.nav-cta:hover { text-decoration:none!important;background-image:none!important; }
+:root body .site-header a.nav-cta,
+:root body .site-header a.nav-cta:hover,
+:root body .site-header a.nav-cta:focus,
+:root body .site-header a.nav-cta:focus-visible,
+:root body .site-header a.nav-cta:active { outline:0!important;outline-offset:0!important;box-shadow:none!important;border-style:solid!important;border-image:none!important;text-shadow:none!important; }
+:root body .site-header a.nav-cta:is(:hover,:focus,:focus-visible,:active) { transform:none!important;filter:none!important; }
+:root body .site-header a.nav-cta { translate:0 0;transition:background-color 320ms cubic-bezier(.2,.7,.2,1),border-color 320ms cubic-bezier(.2,.7,.2,1),color 320ms cubic-bezier(.2,.7,.2,1),translate 180ms cubic-bezier(.2,.7,.2,1); }
+@media(hover:hover) and (pointer:fine){:root body .site-header a.nav-cta:hover:not(:active){translate:0 -2px!important}}
+:root body .site-header a.nav-cta::before,
+:root body .site-header a.nav-cta::after,
+:root body .site-header a.nav-cta:hover::before,
+:root body .site-header a.nav-cta:hover::after,
+:root body .site-header a.nav-cta:focus::before,
+:root body .site-header a.nav-cta:focus::after,
+:root body .site-header a.nav-cta:focus-visible::before,
+:root body .site-header a.nav-cta:focus-visible::after { all:unset!important;content:none!important;display:none!important; }
+:root body .site-header:has(.services-nav[open]) a.nav-cta,
+:root body .site-header[data-scrolled=true] a.nav-cta,
+:root body[data-header-scrolled=true] .site-header a.nav-cta { background:#171717;color:#fff;border-color:#171717; }
+:root body .site-header:not([data-hero-brand=true]) a.nav-cta,
+:root body .site-header:not([data-hero-brand=true]) a.nav-cta:is(:hover,:focus,:focus-visible,:active),
+:root body .site-header[data-scrolled=true] a.nav-cta,
+:root body .site-header[data-scrolled=true] a.nav-cta:is(:hover,:focus,:focus-visible,:active),
+:root body .site-header:has(.services-nav[open]) a.nav-cta,
+:root body .site-header:has(.services-nav[open]) a.nav-cta:is(:hover,:focus,:focus-visible,:active) { background:#171717!important;color:#fff!important;border:1px solid #171717!important; }
+@media(hover:hover) and (pointer:fine){
+ :root body :is(.ed-button,.home-button,.profile-button,.nav-cta,.final-cta__button,.button-primary,.button-secondary,.button-light,.contact-dock__link,.person-contact a:first-child,.cookie-actions button):hover:not(:disabled){background:var(--brand-black);border-color:var(--brand-black);color:#fff;transform:translateY(-2px)}
+ :root body :is(.ed-link,.home-rule-link,.rule-link,.reveal-link,.service-card__footer a):hover{color:var(--brand-black)}
+ :root body .reveal-link:hover::after{color:var(--brand-black)}
+}
+:root body :is(.ed-button,.home-button,.profile-button,.nav-cta,.final-cta__button,.button-primary,.button-secondary,.button-light,.contact-dock__link,.person-contact a:first-child,.cookie-actions button):focus-visible{background:var(--brand-black);border-color:var(--brand-black);color:#fff}
+:root body :is(.ed-button,.home-button,.profile-button,.nav-cta,.final-cta__button,.button-primary,.button-secondary,.button-light,.contact-dock__link,.person-contact a:first-child,.cookie-actions button):active:not(:disabled){transform:scale(.97)}
+@media(prefers-reduced-motion:reduce){
+ :root body :is(.ed-button,.home-button,.profile-button,.nav-cta,.final-cta__button,.button-primary,.button-secondary,.button-light,.contact-dock__link,.person-contact a:first-child,.cookie-actions button){transition:none}
+ :root body :is(.ed-button,.home-button,.profile-button,.nav-cta,.final-cta__button,.button-primary,.button-secondary,.button-light,.contact-dock__link,.person-contact a:first-child,.cookie-actions button):hover{transform:none}
+ :root body .site-header a.nav-cta{transition:none;translate:0 0}
+}
+
+/* Keep links legible on dark experience cards and give exploration links a light response. */
+:root body .case-footer .ed-tags li{padding:0;transition:background-color 180ms ease,border-color 180ms ease}
+:root body .case-footer .ed-tags a{display:block;padding:.3rem .5rem;color:#eee;text-decoration:none;border-radius:.25rem}
+:root body .case-footer .ed-tags li:has(a:is(:hover,:focus-visible)){background:transparent}
+:root body .case-footer .ed-tags a{transition:transform 200ms ease,color 200ms ease}
+:root body .case-footer .ed-tags a:is(:hover,:focus-visible){color:#fff;transform:translateY(-2px)}
+:root body .case-footer>.ed-link:is(:hover,:focus-visible){color:#fff}
+:root body :is(.case-footer>.ed-link,.industry-practice__link,.industry-cover-card__image>span){transition:transform 200ms ease,color 200ms ease}
+:root body :is(.case-footer>.ed-link,.industry-practice__link,.industry-cover-card__image>span)>span{display:inline-block;transition:transform 200ms ease}
+@media(hover:hover) and (pointer:fine){
+ :root body :is(.case-footer>.ed-link,.industry-practice__link):hover{transform:translateY(-2px)}
+ :root body :is(.case-footer>.ed-link,.industry-practice__link):hover>span,
+ :root body .industry-cover-card__image:hover>span>span{transform:translateX(5px)}
+ :root body .industry-cover-card__image:hover>span>span{transform:translate(5px,-2px)}
+}
+@media(prefers-reduced-motion:reduce){
+ :root body :is(.case-footer>.ed-link,.industry-practice__link,.industry-cover-card__image>span),
+ :root body :is(.case-footer>.ed-link,.industry-practice__link,.industry-cover-card__image>span)>span{transition:none;transform:none!important}
+}
+
+/* Animate the industry caption text independently of its fixed image overlay. */
+:root body .industry-cover-card__image>span{transform:none!important}
+:root body .industry-cover-card__image .industry-cover-card__label{display:inline-block;transition:transform 200ms ease}
+@media(hover:hover) and (pointer:fine){:root body .industry-cover-card__image:hover .industry-cover-card__label{transform:translateY(-2px)}}
+@media(prefers-reduced-motion:reduce){:root body .case-footer .ed-tags a,:root body .industry-cover-card__image .industry-cover-card__label{transition:none;transform:none!important}}

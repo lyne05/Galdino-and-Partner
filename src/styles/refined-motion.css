@@ -1,0 +1,13 @@
+.motion-word{display:inline-block}
+.motion-line{display:block}
+@media(prefers-reduced-motion:no-preference){
+  body:has(.home-redesign,.contact-page,.industries-page,.industry-editorial,.services-page) .scroll-target{transition:opacity 680ms cubic-bezier(.22,1,.36,1),translate 800ms cubic-bezier(.22,1,.36,1);transition-delay:var(--reveal-delay,0ms)}
+  body:has(.home-redesign,.contact-page,.industries-page,.industry-editorial,.services-page) .scroll-target.scroll-pending{translate:0 var(--reveal-offset,22px)}
+  body:has(.home-redesign,.contact-page,.industries-page,.industry-editorial,.services-page) .scroll-target:focus-within{opacity:1;translate:none;transition-delay:0ms}
+  .home-redesign .why-point:nth-child(2){--reveal-delay:60ms}
+  .home-redesign .why-point:nth-child(3){--reveal-delay:120ms}
+  .home-redesign .why-point:nth-child(4){--reveal-delay:180ms}
+  .home-redesign .service-card:nth-child(2){--reveal-delay:60ms}
+  .home-redesign .service-card:nth-child(3){--reveal-delay:120ms}
+}
+@media(prefers-reduced-motion:reduce){.motion-word{filter:none;transform:none}}

@@ -1,0 +1,63 @@
+---
+import { COPY, SITE, type Locale } from '../../data/site';
+import ArrowIcon from '../icons/ArrowIcon.astro';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const id = locale === 'id';
+const year = new Date().getFullYear();
+---
+<footer class="home-footer">
+  <div class="home-footer__scene" aria-label={SITE.displayName}>
+    <div class="container-shell home-footer__signature">
+      <a class="home-footer__wordmark" href={`/${locale}/`}>{SITE.displayName}</a>
+      <p class="home-footer__credit">Product Design &amp; Architecture by Hans Galdino <span aria-hidden="true">|</span><br/>Co-Developed with Joshua Wijaya, Evelyne Natalie</p>
+    </div>
+  </div>
+  <div class="home-footer__details">
+   <div class="container-shell">
+    <div class="home-footer__row">
+      <a class="home-footer__email" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+      <p class="home-footer__copyright">© {year} {SITE.displayName}. {id ? 'Hak cipta dilindungi.' : 'All rights reserved.'}</p>
+      <a class="home-footer__contact" href={SITE.whatsappHref} target="_blank" rel="noopener noreferrer">WhatsApp<ArrowIcon/></a>
+    </div>
+    <p class="home-footer__summary">{COPY[locale].footerSummary}</p>
+    <p class="home-footer__company">{SITE.legalName} <span aria-hidden="true">·</span> {SITE.address}</p>
+    <div class="footer-legal home-footer__legal">
+      <div class="home-footer__policies"><a href={`/${locale}/privacy/`}>{id ? 'Privasi' : 'Privacy'}</a><a href={`/${locale}/terms/`}>{id ? 'Syarat & Ketentuan' : 'Terms'}</a><a href={`/${locale}/photo-credits/`}>{id ? 'Kredit foto' : 'Photo credits'}</a><button type="button" data-cookie-preferences>{id ? 'Preferensi cookie' : 'Cookie preferences'}</button></div>
+      <p>{COPY[locale].legal}</p>
+    </div>
+   </div>
+  </div>
+</footer>
+<style>
+.home-footer{--page-content-width:100rem;--footer-copy-gap:2.5rem;background:transparent;color:#efefec;overflow:clip}
+.home-footer__scene{position:relative;isolation:isolate;overflow:clip;min-height:clamp(17rem,28vw,26rem);display:flex;align-items:center;padding-block:3rem}
+
+
+.home-footer__signature{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2rem;text-align:center;transform:translateY(-2rem)}
+
+.home-footer__wordmark{display:block;width:fit-content;font-family:Georgia,'Times New Roman',serif;font-size:clamp(2rem,7.2vw,7rem);font-style:normal;font-synthesis:none;font-weight:400;line-height:1.1;letter-spacing:-.045em;color:#deded9;text-decoration:none}
+.home-footer__credit{max-width:70rem;margin:0;color:#a3a3a0;font-family:var(--font-sans);font-size:.7rem;line-height:1.6;letter-spacing:.015em;text-wrap:balance}
+.home-footer__details{position:relative;background:#000;padding-block:0 2rem}
+
+.home-footer a{text-decoration:none;transition:color 180ms var(--brand-ease)}
+.home-footer__row{display:grid;grid-template-columns:1fr 1.3fr 1fr;align-items:center;gap:1.5rem;padding-top:2.5rem}
+.home-footer__email,.home-footer__contact{font-family:var(--font-sans);font-size:.8rem;font-weight:400;color:#a3a3a0}
+.home-footer__copyright{align-self:end;margin:0;font-size:.73rem;color:#b2b2ae;text-align:center}
+.home-footer__contact{position:relative;justify-self:end;display:inline-flex;align-items:center;gap:.55rem;font-size:.8rem;color:#a3a3a0}
+.home-footer__summary{max-width:48rem;margin:var(--footer-copy-gap) auto 0;text-align:center;color:#c6c6c2;font-family:var(--font-display);font-weight:400;font-size:clamp(1.05rem,1.65vw,1.4rem);line-height:1.65;text-wrap:balance}
+.home-footer__contact::after{content:"";position:absolute;right:0;bottom:-.35rem;left:0;height:1px;background:currentColor;transform:scaleX(.25);transform-origin:left;transition:transform 190ms var(--brand-ease)}
+.home-footer__contact :global(.arrow-icon){transition:transform 170ms var(--brand-ease)}
+.home-footer__contact:is(:hover,:focus-visible) :global(.arrow-icon){transform:translateX(3px)}
+.home-footer__contact:is(:hover,:focus-visible)::after{transform:scaleX(1)}
+.home-footer__company{max-width:54rem;margin:var(--footer-copy-gap) auto 2.5rem;text-align:center;color:#737370;font-size:.7rem;line-height:1.8}
+.home-footer__legal{border-top:1px solid #ffffff12;padding-top:1.4rem;display:flex;justify-content:space-between;gap:1.5rem;align-items:flex-start;color:#737370;font-size:.62rem;line-height:1.75}
+.home-footer__policies{display:flex;flex-wrap:wrap;gap:.5rem 1.2rem;flex-shrink:0}
+.home-footer__policies button{border:0;padding:0;background:none;color:inherit;cursor:pointer}
+.home-footer__legal p{max-width:35rem;margin:0;text-align:right}
+@media(hover:hover){.home-footer a:hover,.home-footer__policies button:hover{color:#fff}}
+@media(max-width:640px){.home-footer{--footer-copy-gap:1.75rem}.home-footer__scene{min-height:16rem;padding-bottom:2rem}.home-footer__wordmark{font-size:7.8vw;letter-spacing:-.04em}.home-footer__credit{max-width:34rem;font-size:.62rem}.home-footer__row{grid-template-columns:1fr auto;gap:1.3rem 1rem;padding-top:1.75rem}.home-footer__copyright{grid-column:1 / -1;grid-row:2;text-align:left;font-size:.65rem}.home-footer__email{font-size:.9rem}.home-footer__contact{font-size:.72rem}.home-footer__summary{margin-top:var(--footer-copy-gap);font-size:.85rem;text-align:left}.home-footer__company{text-align:left;margin-bottom:1.75rem}.home-footer__legal{flex-direction:column;gap:1rem}.home-footer__legal p{text-align:left}.home-footer__policies{gap:.6rem 1rem}}
+@media(prefers-reduced-motion:reduce){.home-footer a{transition:none}}
+@media(max-width:640px){.home-footer__email,.home-footer__contact{font-size:.72rem}.home-footer__summary{font-size:1.05rem}}
+@media(prefers-reduced-motion:reduce){.home-footer__contact :global(.arrow-icon),.home-footer__contact::after{transition:none}.home-footer__contact:is(:hover,:focus-visible) :global(.arrow-icon){transform:none}}
+</style>

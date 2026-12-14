@@ -1,0 +1,630 @@
+{
+  "checkedAt": "2026-10-02T05:38:11.134Z",
+  "localDate": "2026-10-02",
+  "timezone": "Asia/Jakarta",
+  "stats": {
+    "startTime": "2026-10-02T05:38:11.134Z",
+    "duration": 154231.767,
+    "expected": 41,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "tests": [
+    {
+      "title": "responsive 320",
+      "ok": true,
+      "tests": [
+        {
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "duration": 10921
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "responsive 375",
+      "ok": true,
+      "tests": [
+        {
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "duration": 17433
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "responsive 430",
+      "ok": true,
+      "tests": [
+        {
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "duration": 8673
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "responsive 768",
+      "ok": true,
+      "tests": [
+        {
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "duration": 10227
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "responsive 900",
+      "ok": true,
+      "tests": [
+        {
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "duration": 9095
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "responsive 1024",
+      "ok": true,
+      "tests": [
+        {
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "duration": 9270
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "responsive 1280",
+      "ok": true,
+      "tests": [
+        {
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "duration": 10151
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "responsive 1440",
+      "ok": true,
+      "tests": [
+        {
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "duration": 17967
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "responsive 1920",
+      "ok": true,
+      "tests": [
+        {
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "duration": 7837
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "accessibility /id/",
+      "ok": true,
+      "tests": [
+        {
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "duration": 4683
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "accessibility /id/profile/",
+      "ok": true,
+      "tests": [
+        {
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "duration": 4342
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "accessibility /id/profile/hans-galdino/",
+      "ok": true,
+      "tests": [
+        {
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "duration": 3431
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "accessibility /id/projects/",
+      "ok": true,
+      "tests": [
+        {
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "duration": 4454
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "accessibility /id/industries/",
+      "ok": true,
+      "tests": [
+        {
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "duration": 4030
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "accessibility /id/services/",
+      "ok": true,
+      "tests": [
+        {
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "duration": 4615
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "accessibility /id/services/lingkungan/amdal/",
+      "ok": true,
+      "tests": [
+        {
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "duration": 4040
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "accessibility /id/industries/developer-properti/",
+      "ok": true,
+      "tests": [
+        {
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "duration": 3657
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "accessibility /id/projects/aruna-pangan/",
+      "ok": true,
+      "tests": [
+        {
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "duration": 3691
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "accessibility /id/blog/",
+      "ok": true,
+      "tests": [
+        {
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "duration": 3791
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "accessibility /id/blog/apa-itu-pbg/",
+      "ok": true,
+      "tests": [
+        {
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "duration": 3054
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "accessibility /id/contact/",
+      "ok": true,
+      "tests": [
+        {
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "duration": 3037
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "accessibility /en/contact/",
+      "ok": true,
+      "tests": [
+        {
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "duration": 3014
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "nested navigation, language pair and mobile menu",
+      "ok": true,
+      "tests": [
+        {
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "duration": 2049
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "insight search supports multiple terms and reset",
+      "ok": true,
+      "tests": [
+        {
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "duration": 2251
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "cookie consent persists, preferences keyboard and withdrawal",
+      "ok": true,
+      "tests": [
+        {
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "duration": 4786
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "form prefill, validation, local SMTP success, focus and cooldown",
+      "ok": true,
+      "tests": [
+        {
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "duration": 4178
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "form failure preserves values and permits retry",
+      "ok": true,
+      "tests": [
+        {
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "duration": 2034
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "404 locale and indexing block",
+      "ok": true,
+      "tests": [
+        {
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "duration": 1759
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "analytics loads only after consent and excludes form/query data",
+      "ok": true,
+      "tests": [
+        {
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "duration": 1987
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "services show direct category links with search hidden and no numbering",
+      "ok": true,
+      "tests": [
+        {
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "duration": 2394
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "case filters combine and reset without losing case links",
+      "ok": true,
+      "tests": [
+        {
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "duration": 2497
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "logo keeps its intrinsic aspect ratio and gallery keyboard works",
+      "ok": true,
+      "tests": [
+        {
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "duration": 3159
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "service category photos have centered editorial crops",
+      "ok": true,
+      "tests": [
+        {
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "duration": 1757
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "mega menu opens direct service links and supports keyboard and outside click",
+      "ok": true,
+      "tests": [
+        {
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "duration": 8533
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "directory works without JavaScript and legacy environmental routes redirect",
+      "ok": true,
+      "tests": [
+        {
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "duration": 2353
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "layered banners meet the navbar and industries form an equal three-column grid",
+      "ok": true,
+      "tests": [
+        {
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "duration": 4623
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "brand headings, image framing, navigation and featured sections stay consistent",
+      "ok": true,
+      "tests": [
+        {
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "duration": 24318
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "main hero consultation paths and complete category cards",
+      "ok": true,
+      "tests": [
+        {
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "duration": 14334
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "split detail heroes, compact profiles and contact follow the revised structure",
+      "ok": true,
+      "tests": [
+        {
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "duration": 23403
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "experience details describe the actual challenge without an insights segment",
+      "ok": true,
+      "tests": [
+        {
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "duration": 6600
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "supplied main hero compositions fit desktop and mobile in both languages",
+      "ok": true,
+      "tests": [
+        {
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "duration": 19296
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

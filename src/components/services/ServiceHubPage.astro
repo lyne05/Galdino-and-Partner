@@ -1,0 +1,180 @@
+---
+import {Image} from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ServiceDirectory from './ServiceDirectory.astro';
+import SceneHero from '../shared/SceneHero.astro';
+import ArrowIcon from '../icons/ArrowIcon.astro';
+import {layeredHeroes} from '../../data/layered-heroes';
+import {exampleDetailUrl} from '../../data/experience-example-details';
+import {experienceExamples} from '../../data/experience-examples';
+import {SERVICES,serviceById} from '../../data/services';
+import {serviceActivityImage} from '../../data/service-images';
+import {serviceStockImages} from '../../data/service-stock-images';
+import {categoryUrl,SERVICE_GROUPS,type ServiceCategory} from '../../data/service-catalog';
+import type {Locale} from '../../data/site';
+
+interface Props {locale:Locale;category:ServiceCategory}
+const {locale,category}=Astro.props;
+const id=locale==='id';
+const content=category.content[locale];
+const services=SERVICES.filter(service=>service.category===category.id);
+const contactUrl='/'+locale+'/contact/?category='+category.id;
+const serviceHero=layeredHeroes.services;
+const heroDescriptionLines=category.id==='lalu-lintas-akses'&&id?['Siapkan hubungan fasilitas dengan jaringan jalan, pergerakan kendaraan,','dan kebutuhan akses.']:undefined;
+const environmentGroups=SERVICE_GROUPS.filter(group=>group.category===category.id);
+const groups=environmentGroups.length
+ ? environmentGroups.map(group=>({anchor:group.slug[locale],title:group.title[locale],services:services.filter(service=>service.group===group.id)}))
+ : category.id==='iso' ? [
+  {anchor:id?'sertifikasi-sistem-manajemen':'management-system-certification',title:id?'Sertifikasi Sistem Manajemen':'Management System Certification',services:services.filter(service=>service.id.startsWith('sertifikasi-'))},
+  {anchor:id?'pendampingan-akreditasi':'accreditation-support',title:id?'Pendampingan Akreditasi':'Accreditation Support',services:services.filter(service=>service.id.startsWith('akreditasi-'))},
+ ] : [];
+const examples=experienceExamples.filter(example=>serviceById(example.service)?.category===category.id).map(example=>{
+ const service=serviceById(example.service)!;
+ const visual=service.category==='iso'||example.useActivityPhoto?serviceActivityImage(service):serviceStockImages[service.id]??serviceActivityImage(service);
+ return {...example,photo:visual.image,photoAlt:visual.alt[locale]};
+});
+const categoryDocuments=[...new Set(services.flatMap(service=>service.content[locale].documents))].slice(0,5);
+const plainExplanations:Record<string,Record<Locale,string>>={
+ reklame:{id:'Pengurusan reklame tidak hanya soal memasang papan atau membayar pajak. Lokasi, ukuran, bentuk konstruksi, masa berlaku, dan aturan pemerintah daerah dapat menentukan izin serta dokumen yang perlu dipenuhi.',en:'Advertising support involves more than installing a sign or paying tax. Location, size, structure, expiry dates and local rules can all affect the permits and records required.'},
+ 'tata-ruang':{id:'Perizinan tata ruang membantu memastikan rencana kegiatan sesuai dengan peruntukan lokasi. Pemeriksaan ini sebaiknya dilakukan sebelum membeli atau menyewa lahan dan sebelum rencana tapak ditetapkan, karena ketentuan serta nama dokumen dapat berbeda di tiap daerah.',en:'Spatial planning checks whether a proposed activity fits the intended use of a location. It is useful before buying or leasing land and before fixing a site plan, since requirements and document names vary by location.'},
+ 'bangunan-konstruksi':{id:'Perizinan bangunan mencakup persetujuan sebelum membangun serta dokumen yang menunjukkan bangunan dan instalasinya layak digunakan. Jenis dokumen bergantung pada fungsi, kondisi bangunan, dan pekerjaan yang dilakukan.',en:'Building permits cover approvals before construction and records showing that a building and its installations are suitable for use. Requirements depend on the building’s purpose, condition and planned work.'},
+ 'lalu-lintas-akses':{id:'Kajian lalu lintas menilai bagaimana kegiatan atau bangunan memengaruhi jalan di sekitarnya. Jumlah pengunjung, kendaraan barang, pintu masuk, antrean, dan jam operasional dapat menentukan data serta kajian yang diperlukan.',en:'Traffic studies look at how a business or building may affect nearby roads. Visitors, delivery vehicles, entrances, queues and operating hours help determine what information and assessment may be needed.'},
+ lingkungan:{id:'Dokumen lingkungan menjelaskan dampak kegiatan usaha dan cara mengelolanya. Jenis dokumen mengikuti skala, lokasi, dan potensi dampak kegiatan; tidak semua usaha memerlukan dokumen yang sama.',en:'Environmental documents describe a business’s potential impacts and how they will be managed. The required document depends on the activity’s scale, location and likely impact, so requirements differ between businesses.'},
+ iso:{id:'Sertifikasi ISO menilai apakah sistem kerja organisasi sudah mengikuti standar tertentu. Persiapannya meliputi penataan proses dan bukti penerapan sebelum audit oleh lembaga sertifikasi; akreditasi adalah pengakuan terhadap kompetensi lembaga, bukan sertifikat untuk perusahaan.',en:'ISO certification assesses whether an organisation’s management system follows a chosen standard. Preparation includes organising processes and evidence before an external certification audit. Accreditation recognises a certification body’s competence; it is not a company certificate.'},
+};
+const explanation=plainExplanations[category.id]?.[locale]??content.description+' '+content.note;
+---
+<BaseLayout immersive={false} overlayHeader locale={locale} title={content.title+' | Galdino & Partner'} description={content.description} alternateUrl={categoryUrl(category,id?'en':'id')}>
+ <SceneHero variant="services" compact title={content.title} description={content.description} descriptionLines={heroDescriptionLines} image={serviceHero.cutout} alt={serviceHero.content[locale].alt} cutout href="#services-in-category" action={id?'Lihat layanan':'View services'} secondaryHref={contactUrl} secondaryAction={id?'Konsultasi gratis':'Free consultation'}/>
+ <div class="editorial category-hub">
+  <div class="container-shell">
+   <section class="hub-section hub-explainer" aria-labelledby="hub-explainer-title">
+    <p class="ed-kicker">{id?'Tentang perizinan':'About these permits'}</p>
+    <h2 id="hub-explainer-title">{id?'Apa yang perlu diketahui?':'What should you know?'}</h2>
+    <div class="hub-explainer__copy"><p>{content.description}</p><p>{explanation}</p><p>{content.note}</p></div>
+   </section>
+
+   <section class="hub-section category-selection" id="services-in-category" aria-labelledby="hub-services-title">
+    <header class="hub-heading" data-home-reveal>
+     <div>
+      <p class="ed-kicker">{services.length} {id?'pilihan jasa':'services available'}</p>
+      <h2 id="hub-services-title">{id?'Pilih layanan yang Anda butuhkan.':'Find the service you need.'}</h2>
+     </div>
+     <p>{id?'Bandingkan ringkasannya, lalu buka halaman jasa untuk melihat cakupan dan dokumen yang perlu disiapkan.':'Compare the summaries, then open a service to see its scope and what to prepare.'}</p>
+    </header>
+    {groups.length>0 ? <>
+     <nav class="hub-groups" aria-label={id?'Kelompok jasa':'Service groups'}>
+      {groups.map(group=><a href={'#'+group.anchor}>{group.title}</a>)}
+     </nav>
+     {groups.map(group=><section class="hub-group" id={group.anchor} aria-labelledby={group.anchor+'-title'}>
+      <h3 id={group.anchor+'-title'}>{group.title}</h3>
+      <ServiceDirectory locale={locale} services={group.services} listId={group.anchor+'-services'} compact grouped/>
+     </section>)}
+    </> : <ServiceDirectory locale={locale} services={services} compact/>}
+   </section>
+  </div>
+
+  <section class="hub-section hub-context" id="category-context" aria-labelledby="hub-context-title">
+   <div class="container-shell">
+    <header class="hub-heading">
+     <div>
+      <p class="ed-kicker">{id?'Panduan awal':'Getting started'}</p>
+      <h2 id="hub-context-title">{id?'Apa yang perlu disiapkan sejak awal?':'What should you prepare from the start?'}</h2>
+     </div>
+     <p>{id?'Kebutuhan tiap kegiatan bisa berbeda. Panduan ini membantu Anda melihat siapa yang perlu terlibat, kapan sebaiknya mulai, dan informasi apa yang dapat dikumpulkan agar langkah berikutnya lebih jelas.':'Every project has different needs. This guide helps you see who should be involved, when to get started and what information to gather so the next steps are clearer.'}</p>
+    </header>
+    <div class="hub-context-grid">
+     <article class="hub-guide-card"><span>01</span><h3>{id?'Siapa yang membutuhkan?':'Who may need support?'}</h3><p>{id?'Pendampingan dapat relevan untuk:':'Support may be useful for:'}</p><ul>{content.audience.map(item=><li>{item}</li>)}</ul></article>
+     <article class="hub-guide-card"><span>02</span><h3>{id?'Kapan perlu diperiksa?':'When should you check?'}</h3><p>{id?'Periksa kebutuhan izin sebelum:':'Review requirements before:'}</p><ul>{content.triggers.map(item=><li>{item}</li>)}</ul></article>
+     <article class="hub-guide-card"><span>03</span><h3>{id?'Dokumen untuk mulai':'Documents to start'}</h3><p>{id?'Siapkan yang sudah tersedia, misalnya:':'Start with records already available, such as:'}</p><ul>{categoryDocuments.map(item=><li>{item}</li>)}</ul></article>
+     <article class="hub-guide-card"><span>04</span><h3>{id?'Langkah setelah asesmen':'After the initial review'}</h3><p>{id?'Hasil peninjauan membantu menentukan:':'The initial review helps clarify:'}</p><ul><li>{id?'Izin dan dokumen yang perlu diprioritaskan.':'Which permits and records to prioritise.'}</li><li>{id?'Data yang masih perlu dilengkapi.':'Which information still needs to be gathered.'}</li><li>{id?'Urutan kerja dan tindak lanjut tiap pihak.':'The work sequence and each party’s next steps.'}</li></ul></article>
+    </div>
+   </div>
+  </section>
+
+  <div class="container-shell">
+   {examples.length>0&&<section class="hub-section" id="category-examples" aria-labelledby="hub-examples-title">
+    <header class="hub-examples-heading">
+     <div>
+      <p class="ed-kicker">{id?'Contoh pendampingan':'Illustrative examples'}</p>
+      <h2 id="hub-examples-title">{id?'Seperti apa penerapannya?':'What could it look like?'}</h2>
+     </div>
+     <a class="ed-link hub-more" href={'/'+locale+'/projects/'}>{id?'Lihat semua contoh':'See all examples'} <ArrowIcon/></a>
+    </header>
+    <div class:list={['hub-examples',category.id!=='iso'&&'hub-examples--wide']}>
+     {examples.map(example=><article class="hub-example-card"><a class="hub-example-card__link" href={exampleDetailUrl(example.slug,locale)} aria-label={(id?'Lihat proyek: ':'View project: ')+example.title[locale]}><figure class="hub-example-card__visual"><Image src={example.photo} alt={example.photoAlt} widths={[480,720,960]} sizes="(min-width:1025px) 32vw,(min-width:601px) 48vw,100vw" loading="lazy" quality={82}/></figure><div class="hub-example-card__shade" aria-hidden="true"></div><span class="hub-example-card__category">{category.content[locale].title}</span><div class="hub-example-card__content"><h3>{example.title[locale]}</h3><p>{example.description[locale]}</p><div class="hub-example-card__meta"><span>{example.company}</span><span>{example.year}</span></div><span class="hub-example-card__action" aria-hidden="true"><ArrowIcon direction="up-right"/></span></div></a></article>)}
+    </div>
+   </section>}
+  </div>
+ </div>
+</BaseLayout>
+
+<style>
+.category-hub [id]{scroll-margin-top:calc(var(--site-header-height) + 1.25rem)}
+.category-hub{background:#fff;color:#202020}
+.category-hub :global(:is(h1,h2,h3,h4)){font-family:var(--font-display);font-weight:400}
+.category-hub :global(:is(p,li,a,span)){font-family:var(--font-sans);font-weight:400}
+.category-hub :global(.services-directory--compact .service-entry){background:#f4f3f1;border:0;border-radius:.8rem;padding:1rem}
+.hub-explainer{display:flex;flex-direction:column;align-items:center;text-align:center}
+.hub-explainer>.ed-kicker{display:flex;justify-content:center;margin-bottom:1.25rem}
+.hub-explainer h2{width:100%;max-width:30ch;margin:0 auto 2rem;font-size:var(--brand-type-section);line-height:1.12}
+.hub-explainer__copy{position:relative;left:calc(50vw - 50%);box-sizing:border-box;width:min(76ch,calc(100vw - 2 * var(--page-gutter,1.5rem)));margin-inline:0;text-align:justify}
+.hub-explainer__copy p{font-size:.92rem;line-height:1.85;color:var(--brand-muted);margin:0}
+.hub-explainer__copy p+p{margin-top:1rem}
+.hub-groups a{text-underline-offset:.22em}
+.hub-section{padding-block:clamp(3.25rem,6vw,6rem)}
+.hub-heading{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:end;gap:1rem 3rem;margin-bottom:2rem}
+.hub-heading h2{font-size:var(--brand-type-section);line-height:1.12;margin:1rem 0 0;text-wrap:balance}
+.hub-heading>p,.hub-examples p,.hub-consult p{font-size:.88rem;line-height:1.75;color:var(--brand-muted);margin:0}
+.hub-examples-heading{display:flex;align-items:end;justify-content:space-between;gap:2rem;margin-bottom:2rem}
+.hub-examples-heading h2{font-size:var(--brand-type-section);line-height:1.12;margin:1rem 0 0;text-wrap:balance}
+.hub-examples-heading .hub-more{position:relative;flex:none;width:fit-content;min-height:2.75rem;display:inline-flex;align-items:center;gap:.55rem;margin:0 0 .35rem;color:var(--brand-black);font-size:.78rem;font-weight:500;text-decoration:none}
+.hub-examples-heading .hub-more::after{position:absolute;right:0;bottom:-.35rem;left:0;height:1px;background:var(--brand-black);content:"";transform:scaleX(.25);transform-origin:left;transition:transform 190ms var(--brand-ease)}
+.hub-examples-heading .hub-more :global(.arrow-icon){transition:transform 170ms var(--brand-ease)}
+.hub-groups{display:flex;flex-wrap:wrap;gap:.6rem;margin:0 0 2.25rem}
+.hub-groups a{border:1px solid #d6d4d0;border-radius:2rem;padding:.55rem .85rem;font-size:.76rem}
+.hub-group + .hub-group{margin-top:2.75rem}
+.hub-group>h3{font-size:var(--brand-type-card);margin:0 0 1rem}
+.hub-context{background:#fff}
+.hub-context-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.hub-context-grid>div,.hub-guide-card{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;min-height:19.5rem;border:1px solid #e1dfdc;border-radius:1rem;padding:clamp(1rem,1.6vw,1.35rem);background:#f4f3f1}
+.hub-guide-card::before{position:absolute;z-index:-1;inset:0 0 auto;height:5.2rem;content:"";background-image:radial-gradient(#d8d7d4 .8px,transparent .8px);background-size:5px 5px;mask-image:linear-gradient(180deg,#000 5%,transparent 100%);opacity:.65}
+.hub-guide-card>span{display:block;width:auto;height:auto;border:0;border-radius:0;font:400 1.2rem/1 var(--font-display);color:#5e5b58}
+.hub-context-grid h3,.hub-examples h3{font-family:var(--font-display);font-size:var(--brand-type-card);font-weight:400;line-height:1.2;margin:1.1rem 0 .75rem}
+.hub-guide-card p,.hub-guide-card li{font-size:.84rem;line-height:1.7;color:var(--brand-muted)}
+.hub-guide-card p{margin:.25rem 0 .75rem}
+.hub-guide-card h3{margin-top:2.25rem}
+.hub-guide-card ul{list-style:disc;margin:auto 0 0;padding:0 0 0 1.1rem;border-radius:0;background:transparent}
+.hub-guide-card ul{margin-top:.35rem;padding:.9rem 0 .9rem 1.1rem;border-radius:0;background:transparent}
+.hub-guide-card li::marker{color:#777}
+.hub-guide-card li+li{margin-top:.4rem}
+.hub-examples{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3rem 1.5rem}
+.hub-examples--wide{grid-template-columns:repeat(2,minmax(0,1fr))}
+.hub-example-card{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:end;min-width:0;min-height:clamp(24rem,30vw,29rem);padding:0;overflow:hidden;border-radius:.85rem;background:#202020;color:#f6f5f1}
+.hub-example-card__link{position:relative;display:block;height:100%;min-height:inherit;overflow:hidden;color:#fff;text-decoration:none}
+.hub-example-card__visual{position:absolute;inset:0;margin:0}
+.hub-example-card__visual :global(img){width:100%;height:100%;object-fit:cover;filter:saturate(.32) brightness(.56);transition:transform 320ms var(--brand-ease),filter 260ms var(--brand-ease)}
+.hub-example-card__shade{position:absolute;inset:0;background:linear-gradient(180deg,#15151525 0%,#181818a8 32%,#181818f0 72%,#181818 100%);pointer-events:none}
+.hub-example-card__content{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-width:0;padding:4.5rem 1.6rem 4rem}
+.hub-example-card__category{position:absolute;z-index:2;top:1.25rem;right:1.25rem;width:fit-content;max-width:calc(100% - 2.5rem);margin:0;padding:.4rem .7rem;border:0;border-radius:3rem;background:#343434d9;color:#e5e5e5;font-size:.62rem;line-height:1.5;text-align:right;backdrop-filter:blur(8px)}
+.hub-example-card h3{margin:0;font:400 clamp(1.3rem,1.8vw,1.75rem)/1.25 var(--font-display);letter-spacing:-.025em;text-wrap:pretty;color:#fff}
+.hub-example-card p{margin:1.75rem 0 1.5rem;color:#ddd;font-size:.84rem;line-height:1.75}
+.hub-example-card__meta{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem 1rem;flex-wrap:wrap;align-self:stretch;border-top:1px solid #ffffff35;margin-top:0;padding-top:1rem;color:#ccc;font-size:.67rem;line-height:1.6}
+.hub-example-card__action{position:absolute;right:1rem;bottom:.8rem;display:flex;align-items:center;justify-content:center;width:auto;min-height:2.5rem;margin:0;padding:0;color:#fff;text-decoration:none}
+.hub-example-card__action :global(svg){width:2.5rem;height:2.5rem;padding:.65rem;border:1px solid #ffffff65;border-radius:50%;transition:background 180ms ease,transform 180ms var(--brand-ease)}
+.hub-example-card__content:has(.hub-example-card__action){padding-right:4.5rem}
+.hub-example-card:hover .hub-example-card__visual :global(img),.hub-example-card:focus-within .hub-example-card__visual :global(img){filter:saturate(.42) brightness(.62);transform:scale(1.025)}
+.hub-example-card:hover .hub-example-card__action :global(svg),.hub-example-card:focus-within .hub-example-card__action :global(svg){background:#ffffff20;transform:translateY(-4px)}
+.hub-context-grid ul{font-size:.84rem;line-height:1.65;margin:0;padding-left:1.1rem}
+.hub-context-grid li+li{margin-top:.45rem}
+.hub-more{margin-top:1rem}
+@media(hover:hover) and (pointer:fine){.hub-examples-heading .hub-more:hover::after{transform:scaleX(1)}.hub-examples-heading .hub-more:hover :global(.arrow-icon){transform:translateX(3px)}}
+.hub-consult{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1.25rem;background:#fff;border-top:1px solid #e8e7e5;border-radius:0;padding:clamp(1.5rem,4vw,3rem) 0;margin-bottom:clamp(3rem,6vw,6rem)}
+.hub-consult h2{font-size:clamp(1.65rem,3vw,2.5rem);margin:0 0 .65rem}
+.hub-consult p{max-width:58ch}
+.hub-consult .ed-button{margin:0}
+@media(max-width:1050px){.hub-context-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1000px){.hub-examples{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.hub-heading,.hub-context-grid,.hub-examples{grid-template-columns:1fr}.hub-examples{gap:2rem}.hub-examples-heading{align-items:start;flex-direction:column;gap:1.25rem}.hub-example-card{min-height:28rem}.hub-example-card__content{min-height:28rem;padding:4rem 1.5rem}}
+@media(prefers-reduced-motion:reduce){.hub-example-card__visual :global(img),.hub-example-card__action{transform:none!important;transition-duration:.01ms}}
+</style>

@@ -1,0 +1,60 @@
+@font-face{font-family:'Inter Home';font-style:normal;font-weight:400;font-display:swap;src:url('/fonts/inter-regular.ttf') format('truetype')}
+@font-face{font-family:'Inter Home';font-style:normal;font-weight:500;font-display:swap;src:url('/fonts/inter-medium.ttf') format('truetype')}
+@font-face{font-family:'Inter Home';font-style:normal;font-weight:600;font-display:swap;src:url('/fonts/inter-semibold.ttf') format('truetype')}
+@font-face{font-family:'Inter Home';font-style:normal;font-weight:700;font-display:swap;src:url('/fonts/inter-bold.ttf') format('truetype')}
+body{--font-display:Georgia,'Times New Roman',serif;--font-sans:'Inter Home',Arial,Helvetica,sans-serif;--brand-red:#d71920;--brand-red-bright:#d71920;--brand-red-deep:#b91219;font-family:var(--font-sans)}
+body .site-header .brand-name{font-family:var(--font-sans);font-weight:700;font-size:1.05rem;letter-spacing:-.025em}
+body .site-header .nav-cta{font-family:var(--font-sans);font-weight:700}
+body .site-header :is(.nav-link,.language-link){font-family:var(--font-sans);font-weight:500}
+body:has(.contact-page) :is(h1,h2,h3){font-family:var(--font-display);font-weight:400}
+body:has(.contact-page){background:#f4f3f1}
+body:has(.contact-page) .site-header{background:#fff}
+body:has(.contact-page) .cookie-actions button:first-child{background:#202020;border-color:#202020}
+@media(max-width:640px){body .site-header .brand-name{max-width:none;font-size:clamp(.86rem,3.8vw,1.05rem)}}
+
+:root{--color-forest:#202020;--color-forest-deep:#111;--color-teal:#444;--color-gold:#666;--brand-red:#d71920;--brand-red-bright:#d71920;--brand-red-deep:#b91219;--brand-gold:#777;--brand-paper:#fff;--brand-surface-soft:#f6f6f4;--brand-surface-contrast:#efefed;--brand-surface-muted:#e5e5e3}
+body{--font-display:Georgia,'Times New Roman',serif;--font-sans:'Inter Home',Arial,Helvetica,sans-serif;background:#fff}
+body :is(.editorial,.profile-redesign,.person-page){--color-forest:#202020;--color-paper:#fff;background:#fff}
+body :is(h1,h2,h3,h4){font-family:var(--font-display);font-weight:400}
+body .service-related-card h3{font-family:Georgia,'Times New Roman',serif!important;font-weight:400!important}
+body .service-detail .service-explainer h2,
+body .service-detail #service-explainer-title{font-family:'Times New Roman',Georgia,serif!important;font-weight:400!important}
+
+body .editorial :is(h1,h2,h3){font-weight:400;line-height:1.15}
+body :is(.ed-link,.ed-story a,.text-gold){color:#333}
+body :is(.ed-aside,.ed-empty,.ed-story blockquote,.detail-visual){border-color:#888}
+body :is(.bg-forest,.bg-forest-deep,[class*="bg-forest"]) .text-gold{color:#ddd}
+body .home-closing :is(h2,.home-footer__wordmark){font-family:var(--font-display);font-weight:400}
+body .site-header .nav-link.active{color:#202020}
+body .site-header--immersive:not([data-scrolled=true]):not(:has(.services-nav[open])) .nav-link.active{color:#fff}
+body .site-header .nav-panel.open .nav-link.active{color:#202020}
+body main > .editorial > .final-cta{display:none}
+body :is(.article-header,.person-hero){background:radial-gradient(ellipse at 50% 100%,#191919,#030303 80%);color:#f7f5f0;padding-top:calc(var(--site-header-height) + 4rem)}
+body :is(.article-header,.person-hero) :is(h1,.person-role,.person-summary,.person-back,.person-label,.article-back,.article-description,.article-meta,.article-updated,.article-category,.person-quickfacts dd){color:#eee}
+body .article-header .article-cover{overflow:hidden;border-radius:1rem}
+body .person-hero__visual{overflow:hidden;border-radius:1rem}
+body .person-hero__copy{color:#eee}
+body .person-hero :is(.person-quickfacts dt,.person-hero__copy li){color:#c5c5c0}
+body .person-hero .person-contact a{background:#f6f5f1;color:#171717;border-color:#777}
+body .video-section{padding-top:clamp(1.25rem,2vw,2rem);padding-bottom:clamp(6rem,10vw,10rem)}
+@media(max-width:640px){body .video-section{padding-top:1.25rem;padding-bottom:6rem}}
+
+body .person-hero li{background:#222;border-color:#555;color:#ddd}
+
+body .blog-article .article-header{background:radial-gradient(ellipse at 50% 100%,#191919,#030303 80%);color:#f7f5f0;padding-top:calc(var(--site-header-height) + 4rem);padding-bottom:3rem}
+body .person-hero .person-hero__visual img{filter:grayscale(1) contrast(1.04) brightness(.95)}
+
+.hero-title-line{display:block}
+
+/* Shared hero sizing follows the Home hero on every route. */
+:root{--hero-title-size:clamp(2.15rem,3.9vw,3.75rem);--hero-lead-size:clamp(.85rem,1.05vw,.95rem);--hero-button-size:.75rem;--hero-button-height:2.65rem}
+body .person-hero .person-hero__copy h1,body .blog-article .article-header h1{font-size:var(--hero-title-size);line-height:1.16;font-weight:400;letter-spacing:-.035em}
+body .person-hero .person-hero__copy>.person-summary,body .blog-article .article-header .article-description{font-size:var(--hero-lead-size);line-height:1.65;font-weight:400;letter-spacing:.005em}
+body .person-hero .person-contact a{min-height:var(--hero-button-height);padding:.55rem 1rem;font-size:var(--hero-button-size);font-weight:700;line-height:1.2;border-width:1px;border-style:solid;border-radius:var(--brand-cta-radius)}
+@media(max-width:640px){:root{--hero-title-size:clamp(1.9rem,7.1vw,2.45rem);--hero-lead-size:.85rem}}
+
+body .person-hero .person-contact a:hover{border-color:transparent}
+
+body .person-hero .person-contact a{transition:background-color 200ms,border-color 200ms,transform 170ms var(--brand-ease)}
+@media(hover:hover) and (pointer:fine){body .person-hero .person-contact a:hover{transform:translateY(-2px)}}
+@media(prefers-reduced-motion:reduce){body .person-hero .person-contact a{transition:none}body .person-hero .person-contact a:hover{transform:none}}

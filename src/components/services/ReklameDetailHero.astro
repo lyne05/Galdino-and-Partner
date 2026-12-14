@@ -1,0 +1,10 @@
+---
+import SceneHero from '../shared/SceneHero.astro';
+import {COPY,type Locale} from '../../data/site';
+import type {Service} from '../../data/services';
+import {suppliedServiceHeroImages} from '../../data/supplied-service-hero-images';
+interface Props{locale:Locale;service:Service}
+const {locale,service}=Astro.props,visual=suppliedServiceHeroImages[service.id];
+const title=service.category==='reklame'?service.content[locale].title:service.content[locale].title.replace(/^Jasa /,'').replace(/ (Assistance|Support)$/,'');
+---
+<SceneHero title={title} description={service.category==='reklame'?service.content[locale].description:visual.lead[locale]} image={visual.image} alt={visual.alt[locale]} href={'/'+locale+'/contact/?service='+service.id} action={COPY[locale].consult}/>

@@ -1,0 +1,110 @@
+---
+import {ARTICLE_HEADLINES} from '../data/hero-headlines';
+import {blogImage} from '../data/blog-images';
+import InsightCard from './blog/InsightCard.astro';
+import {render} from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import {Image} from 'astro:assets';
+import {getPublishedPosts,postUrl,type BlogEntry} from '../utils/blog';
+import {SERVICES,serviceUrl} from '../data/services';
+interface Props{post:BlogEntry}
+const {post}=Astro.props;
+const {Content}=await render(post);
+const locale=post.data.locale,id=locale==='id',image=blogImage(post);
+const all=await getPublishedPosts(locale),related=all.filter(p=>p.id!==post.id).sort((a,b)=>Number(b.data.category===post.data.category)-Number(a.data.category===post.data.category)).slice(0,3);
+const translation=(await getPublishedPosts(id?'en':'id')).find(p=>p.data.translationKey===post.data.translationKey);
+const services=SERVICES.filter(s=>post.data.services.includes(s.id));
+const displayHeadline=ARTICLE_HEADLINES[post.data.translationKey]?.[locale]||post.data.title;
+const date=(d:Date)=>new Intl.DateTimeFormat(id?'id-ID':'en-GB',{dateStyle:'long'}).format(d);
+const url=new URL(postUrl(post),Astro.site).toString();
+const schema={'@context':'https://schema.org','@type':'Article',headline:post.data.title,description:post.data.description,datePublished:post.data.publishDate.toISOString(),dateModified:(post.data.updatedDate||post.data.publishDate).toISOString(),author:{'@type':'Person',name:post.data.author},publisher:{'@type':'Organization',name:'Galdino & Partner'},inLanguage:locale,mainEntityOfPage:url,image:new URL(image.src,Astro.site).toString()};
+---
+<BaseLayout immersive={false} locale={locale} title={post.data.title+' | Galdino & Partner'} description={post.data.description} image={image.src} type="article" alternateUrl={translation?postUrl(translation):undefined}>
+ <script slot="head" is:inline type="application/ld+json" set:html={JSON.stringify(schema)}/>
+ <article class="editorial blog-article" data-page-event="article_view" data-entity={post.data.translationKey}>
+  <header class="article-header" data-hero-motion="ready">
+   <div class="article-reader">
+    <div class="article-meta" data-hero-part="action"><span class="article-category">{post.data.category}</span><time datetime={post.data.publishDate.toISOString()}>{date(post.data.publishDate)}</time><span>{post.data.author}</span></div>
+    <h1 data-hero-part="title" style={`--headline-length:${displayHeadline.length}`}>{displayHeadline}</h1>
+    <p class="article-description" data-hero-part="lead">{post.data.description}</p>
+    <figure class="article-cover" data-hero-part="visual"><Image src={image} alt={post.data.title} widths={[640,960,1280]} sizes="(min-width:900px) 70rem,100vw" loading="eager" fetchpriority="high" quality={85}/></figure>
+    <aside class="article-share" aria-label={id?'Bagikan artikel':'Share article'}>
+     <p>{id?'Bagikan':'Share'}</p>
+     <a href={'https://wa.me/?text='+encodeURIComponent(post.data.title+' '+url)} target="_blank" rel="noopener noreferrer" aria-label={id?'Bagikan ke WhatsApp':'Share on WhatsApp'}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.4 3.6A11.8 11.8 0 0 0 1.8 17.8L.2 23.6l6-1.6a11.8 11.8 0 0 0 14.2-18.4ZM12 21a9.8 9.8 0 0 1-5-1.4l-.4-.2-3.5.9.9-3.4-.2-.4A9.8 9.8 0 1 1 12 21Zm5.4-7.3c-.3-.1-1.7-.8-2-.9s-.5-.1-.7.2l-.9 1.1c-.2.2-.3.2-.6.1a8 8 0 0 1-2.3-1.4 8.7 8.7 0 0 1-1.6-2c-.2-.3 0-.4.1-.6l.5-.5.3-.5c.1-.2 0-.4 0-.5l-.9-2.1c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 4.9 4.3.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.6-.1 1.7-.7 2-1.4.2-.7.2-1.3.2-1.4s-.3-.3-.7-.5Z"/></svg>
+     </a>
+     <a href={'https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(url)} target="_blank" rel="noopener noreferrer" aria-label={id?'Bagikan ke Facebook':'Share on Facebook'}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 21v-8h2.7l.4-3.1h-3.1v-2c0-.9.3-1.5 1.6-1.5h1.7V3.6c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.1H7.3V13h2.8v8h3.4Z"/></svg>
+     </a>
+     <a href={'https://twitter.com/intent/tweet?url='+encodeURIComponent(url)+'&text='+encodeURIComponent(post.data.title)} target="_blank" rel="noopener noreferrer" aria-label={id?'Bagikan ke X':'Share on X'}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3L12 14.8 5.8 22H2.7l7.3-8.4L1.8 2h6.5l4.4 6.6L18.9 2Zm-1.1 18h1.7L7.3 3.9H5.5L17.8 20Z"/></svg>
+     </a>
+     <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.6" cy="6.7" r="1.1"/></svg>
+     </a>
+     <button type="button" data-copy-article data-url={url} aria-label={id?'Salin tautan artikel':'Copy article link'} title={id?'Salin tautan':'Copy link'}>
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M10 13.5a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.7 1.7m2.7 4.7a4.5 4.5 0 0 0-6.4 0l-3 3A4.5 4.5 0 0 0 11 20l1.7-1.7"/></svg>
+     </button>
+     <span role="status" data-copy-status></span>
+    </aside>
+   </div>
+  </header>
+  <div class="container-shell article-content">
+   <div class="article-body">
+    <div class="article-main">
+     <div class="ed-story"><Content/></div>
+     <section class="article-sources"><h2>{id?'Sumber & referensi':'Sources & references'}</h2><ul class="ed-list">{post.data.sources.map(s=><li><a href={s.url} target="_blank" rel="noopener noreferrer">{s.title} →</a></li>)}</ul><p class="ed-note">{id?'Informasi umum, bukan nasihat hukum untuk keadaan tertentu. Kebutuhan akhir mengikuti lokasi, kegiatan, dokumen, dan ketentuan yang berlaku saat pengajuan.':'General information, not legal advice for a specific situation. Final requirements depend on location, activity, documents and rules applicable at submission.'}</p></section>
+     <footer class="article-author"><p>{id?'Ditulis oleh':'Written by'}</p><strong>{post.data.author}</strong><span>Galdino &amp; Partner</span></footer>
+    </div>
+   </div>
+   {services.length>0&&<section class="article-followup article-followup--services"><h2>{id?'Layanan yang berkaitan.':'Related services.'}</h2><div class="ed-related">{services.map(s=><article><h3><a data-event="article_service_click" data-entity={s.id} href={serviceUrl(s,locale)}>{s.content[locale].title}</a></h3><p>{s.content[locale].description}</p><a class="ed-link" href={serviceUrl(s,locale)}>{id?'Lihat layanan':'Explore service'} →</a></article>)}</div></section>}
+   <section class="article-followup"><h2>{id?'Cerita lainnya.':'More stories.'}</h2><div class="article-related-grid">{related.slice(0,2).map(p=><InsightCard post={p} showMeta={false}/>)}</div></section>
+  </div>
+
+ </article>
+</BaseLayout>
+<style>
+ .blog-article{background:var(--brand-paper)}
+ .article-header{padding:calc(var(--site-header-height) + clamp(2rem,3vw,2.5rem)) 0 0;background:#fff;color:var(--brand-black)}
+ :global(body .blog-article .article-header){padding-top:calc(var(--site-header-height) + clamp(2rem,3vw,2.5rem));padding-bottom:0;background:#fff!important;color:var(--brand-black)!important}
+ :global(body .blog-article .article-header h1){color:var(--brand-black)!important}
+ :global(body .blog-article .article-header :is(.article-description,.article-meta)){color:var(--brand-muted)!important}
+ :global(body .blog-article .article-header .article-category){color:var(--brand-red)!important}
+ .article-reader{width:min(calc(100% - 2.5rem),70ch);margin-inline:auto}
+ .article-meta{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1.5rem;font-size:.8rem;font-weight:650;color:var(--brand-muted)}
+ .article-category{color:var(--brand-red)}
+ .article-header h1{max-width:none;margin:1.5rem 0;font-size:clamp(1.45rem,calc(3.25rem - max(0,var(--headline-length) - 20)*.065rem),3.25rem);font-weight:400;line-height:1.16;letter-spacing:-.035em;white-space:nowrap;text-wrap:nowrap}
+ .article-description{margin:0;max-width:none;font-size:.95rem;font-weight:400;letter-spacing:.005em;color:var(--brand-muted);line-height:1.65}
+ .article-cover{margin:clamp(2rem,4vw,3.5rem) 0 0;aspect-ratio:16/9;overflow:hidden;border-radius:var(--brand-cta-radius)}
+ .article-cover :global(img){width:100%;height:100%;object-fit:cover}
+ .article-content{max-width:70rem}
+ .article-share{width:min(calc(100% - 2.5rem),70ch);display:flex;align-items:center;gap:clamp(1rem,2vw,1.5rem);margin:1.25rem auto 0;padding:1rem 0;border-bottom:1px solid var(--brand-line)}
+ .article-share p{margin:0 .25rem 0 0;color:var(--brand-black);font-size:.78rem}
+ .article-share :is(a,button){display:grid;place-items:center;flex:0 0 1.25rem;width:1.25rem;height:1.25rem;padding:0;border:0;background:transparent;color:var(--brand-black);text-decoration:none;cursor:pointer;transition:color 180ms,transform 180ms}
+ .article-share :is(a,button):hover{color:var(--brand-black);transform:translateY(-1px)}
+ .article-share svg{display:block;width:100%;height:100%;fill:currentColor;stroke:none}
+ .article-share :is(a,button):focus-visible{outline:2px solid var(--brand-red);outline-offset:4px}
+ .article-share > a:last-of-type svg{fill:none;stroke:currentColor;stroke-width:1.8}
+ .article-share > button svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+ .article-share [data-copy-status]{margin-left:.2rem;font-size:.72rem;color:var(--brand-muted)}
+ .article-share [data-copy-status]:empty{display:none}
+ .article-body{display:grid;grid-template-columns:minmax(0,70ch);justify-content:center;align-items:start;padding-top:clamp(3rem,5vw,5rem)}
+ .article-main{min-width:0;max-width:70ch}.article-main :global(.ed-story){max-width:70ch;font-size:.95rem;line-height:1.85}
+ .article-sources{margin-top:3rem;border-top:1px solid var(--brand-line);padding-top:2rem}.article-sources h2{font-size:1.15rem;line-height:1.3}.article-sources a{overflow-wrap:anywhere}
+ .article-author{display:flex;flex-direction:column;gap:.4rem;margin-top:3rem;padding-block:2rem;border-block:1px solid var(--brand-line);background:transparent;color:var(--brand-black)}
+ .article-author p,.article-author span{margin:0;color:var(--brand-muted);font-size:.8rem}.article-author strong{font-size:1.15rem}
+ .article-followup{width:min(100%,70ch);margin-inline:auto;padding-block:clamp(4rem,6vw,6rem)}.article-followup--services{padding-top:clamp(3rem,4.5vw,4.5rem);padding-bottom:3rem}.article-followup--services + .article-followup{padding-top:3rem}.article-followup h2{margin-bottom:2rem;font-size:clamp(2rem,3.5vw,3rem)}
+ .article-followup--services .ed-related{grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+ .article-followup--services .ed-related article{position:relative;isolation:isolate;overflow:hidden;min-width:0;border:1px solid #e2e0dc;border-radius:1rem;background:#f3f2ef;padding:1.35rem 1.25rem 1.4rem}
+ .article-followup--services .ed-related article::before{position:absolute;z-index:-1;top:0;right:0;left:0;height:4.4rem;background-image:radial-gradient(#dedcd7 1.25px,transparent 1.25px);background-size:7px 7px;content:'';mask-image:linear-gradient(#000,transparent)}
+ .article-followup:not(.article-followup--services) :global(.insight-card__summary){text-align:justify;text-justify:inter-word}
+ .article-followup--services .ed-related article h3{margin:1rem 0 .75rem;font-family:var(--font-display);font-size:1.2rem;font-weight:400;line-height:1.25}
+ .article-followup--services .ed-related article p{font-size:.84rem;line-height:1.65}
+ .article-followup--services .ed-related article .ed-link{display:inline-block;margin-top:.55rem;font-size:.8rem}
+ .article-related-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem}
+ @media(max-width:900px){.article-body{grid-template-columns:1fr;gap:1.5rem}.article-main{max-width:none}}
+ @media(max-width:600px){.article-header,:global(body .blog-article .article-header){padding-top:calc(var(--site-header-height) + 3rem)}.article-reader,.article-share{width:calc(100% - 3.75rem)}.article-share{gap:1rem}.article-followup--services .ed-related,.article-related-grid{grid-template-columns:1fr}.article-header h1{font-size:clamp(1.35rem,calc(2.2rem - max(0,var(--headline-length) - 18)*.035rem),2.2rem)}.article-body{padding-top:3rem}.article-followup{padding-block:3rem}.article-followup--services{padding-top:3rem;padding-bottom:3rem}.article-followup--services + .article-followup{padding-top:3rem}}
+</style>
+<script>
+ document.querySelector<HTMLButtonElement>('[data-copy-article]')?.addEventListener('click',async event=>{const button=event.currentTarget as HTMLButtonElement,status=document.querySelector('[data-copy-status]'),id=document.documentElement.lang==='id';try{await navigator.clipboard.writeText(button.dataset.url||location.href);if(status)status.textContent=id?'Tautan disalin.':'Link copied.';}catch{if(status)status.textContent=id?'Silakan salin alamat dari bilah browser.':'Please copy the address from your browser.';}});
+</script>
